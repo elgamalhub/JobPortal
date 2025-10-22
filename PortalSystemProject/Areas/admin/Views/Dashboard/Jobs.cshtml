@@ -27,7 +27,7 @@
                 <td>@job.Title</td>
                 <td>@job.Company?.Name ?? "N/A"</td>
                 <td>@job.JobCategory?.CatName ?? "N/A"</td>
-                <td>@job.JobType?.Name ?? "N/A"</td>
+                <td>@job.JobType?.TypeName ?? "N/A"</td>
                 <td>@job.CreatedDate.ToString()</td>
                 <td>
                     <div class="form-check form-switch">

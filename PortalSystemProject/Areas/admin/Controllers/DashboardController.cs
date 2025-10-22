@@ -140,6 +140,17 @@ namespace PortalSystemProject.Areas.admin.Controllers
             //};
             return View(items);
         }
+        [HttpGet]
+        public async Task<IActionResult> JobCategoryDetails(Guid id)
+        {
+            var categories = await _dashboardService.GetIndustriesAsync();
+            var category = categories.FirstOrDefault(c => c.Id == id);
+
+            if (category == null)
+                return NotFound();
+
+            return View(category);
+        }
 
         [HttpGet]
         public IActionResult CreateJobType() => View();
@@ -152,7 +163,7 @@ namespace PortalSystemProject.Areas.admin.Controllers
 
             await _dashboardService.CreateJobTypeAsync(model);
             TempData["Success"] = "Job type created successfully ✅";
-            return RedirectToAction("Industries");
+            return RedirectToAction("JobTypes");
         }
 
         [HttpGet]
@@ -177,7 +188,7 @@ namespace PortalSystemProject.Areas.admin.Controllers
 
             await _dashboardService.UpdateJobTypeAsync(model);
             TempData["Success"] = "Job type updated successfully ✅";
-            return RedirectToAction("Industries");
+            return RedirectToAction("JobTypes");
         }
 
         [HttpGet]
@@ -185,9 +196,14 @@ namespace PortalSystemProject.Areas.admin.Controllers
         {
             await _dashboardService.DeleteJobTypeAsync(id);
             TempData["Success"] = "Job type deleted successfully 🗑️";
-            return RedirectToAction("Industries");
+            return RedirectToAction("JobTypes");
         }
-
+        [HttpGet]
+        public async Task<IActionResult> JobTypes()
+        {
+            var items = await _dashboardService.GetJobTypesAsync();
+            return View(items);
+        }
 
         [HttpGet]
         public IActionResult CreateJobCategory() => View();
@@ -195,6 +211,8 @@ namespace PortalSystemProject.Areas.admin.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateJobCategory(JobCategoryDto model)
         {
+            Console.WriteLine($"🟢 Value received from form: {model.CatName}");
+
             if (!ModelState.IsValid)
                 return View(model);
 

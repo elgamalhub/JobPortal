@@ -10,13 +10,9 @@ using System.Threading.Tasks;
 
 namespace BL.Dtos
 {
-    public class JobCategoryDto
-
+    public class JobCategoryDto:BaseDto
     {
-
-        public Guid Id;
-        [Required]
-        public string CatName { get; set; }
+        public string CatName { get; set; } = string.Empty;
         public List<JobPost> ? JobPosts { get; set; } = new List<JobPost>();
 
     }

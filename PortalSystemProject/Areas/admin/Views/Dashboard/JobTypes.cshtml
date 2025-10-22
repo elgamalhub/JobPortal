@@ -1,0 +1,42 @@
+﻿@using BL.Dtos
+
+@model IEnumerable<JobTypeDto>;
+
+@{
+    ViewData["Title"] = "Job Types";
+}
+
+<h2 class="fw-bold text-primary">Job Types</h2>
+
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold text-primary">Job Types</h2>
+        <a class="btn btn-success" href="@Url.Action("CreateJobType", "Dashboard", new { area = "admin" })">
+            + Add New Type
+        </a>
+    </div>
+    @foreach (var type in Model)
+    {
+        <div class="card mb-3 p-3 border rounded shadow-sm">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">@type.TypeName</h5>
+                <div>
+                    <a class="btn btn-info btn-sm me-2"
+                       href="@Url.Action("JobTypeDetails", "Dashboard", new { area = "admin", id = type.Id })">
+                        Details
+                    </a>
+                    <a class="btn btn-warning btn-sm me-2"
+                       href="@Url.Action("UpdateJobType", "Dashboard", new { area = "admin", id = type.Id })">
+                        Edit
+                    </a>
+                    <a class="btn btn-danger btn-sm"
+                       href="@Url.Action("DeleteJobType", "Dashboard", new { area = "admin", id = type.Id })"
+                       onclick="return confirm('Are you sure you want to delete this type?');">
+                        Delete
+                    </a>
+                </div>
+            </div>
+                   </div>
+
+}

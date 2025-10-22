@@ -94,7 +94,14 @@ public class AdminDashboardService : IAdminDashboardService
     public async Task<List<JobCategoryDto>> GetIndustriesAsync()
      {
         var categories = await _repo.GetIndustriesAsync();
-        return _mapper.Map<List<JobCategoryDto>>(categories);
+       
+        var categoryDtos = categories.Select(c => new JobCategoryDto
+        {
+            Id = c.Id,
+            CatName = c.Name
+        }).ToList();    
+        return categoryDtos;
+        //return _mapper.Map<List<JobCategoryDto>>(categories);
     }
 
     public async Task<List<JobPostDto>> GetJobsByCategoryAsync(Guid categoryId)
@@ -131,10 +138,15 @@ public class AdminDashboardService : IAdminDashboardService
 
     public async Task CreateJobCategoryAsync(JobCategoryDto dto)
     {
-        var category = new JobCategory{ Name = dto.CatName };
-        category.Id = Guid.NewGuid();
+        var category = new JobCategory
+        {
+            Id = Guid.NewGuid(),
+            Name = dto.CatName
+        };
+
         await _repo.AddJobCategoryAsync(category);
     }
+
 
     public async Task UpdateJobCategoryAsync(JobCategoryDto dto)
     {
@@ -147,7 +159,15 @@ public class AdminDashboardService : IAdminDashboardService
     public async Task DeleteJobCategoryAsync(Guid id)
         => await _repo.DeleteJobCategoryAsync(id);
 
+    public async Task<List<JobTypeDto>>  GetJobTypesAsync()
+    {
+        var jobTypes = await _repo.GetJobTypesAsync();
+        return _mapper.Map<List<JobTypeDto>>(jobTypes);
 
+    }
+
+
+    
 
 }
 

@@ -119,7 +119,7 @@ namespace PortalSystemProject.Controllers
                 JobTypes = jobTypesWithCount.Select(t => new JobTypeFilterItem
                 {
                     Id = t.JobType.Id,
-                    Name = t.JobType.Name,
+                    Name = t.JobType.TypeName,
                     JobCount = t.JobCount
                 }).ToList(),
 

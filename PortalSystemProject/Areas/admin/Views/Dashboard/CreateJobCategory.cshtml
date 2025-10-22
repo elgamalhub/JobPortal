@@ -1,23 +1,13 @@
-﻿@using BL.Dtos
-@model JobCategoryDto
-@{
-    ViewData["Title"] = "Create Job Category";
-}
+﻿@model BL.Dtos.JobCategoryDto
 
-<h2>Create Job Category</h2>
-
+<h2>Create New Job Category</h2>
 <form asp-area="admin" asp-controller="Dashboard" asp-action="CreateJobCategory" method="post">
     <div class="mb-3">
-        <label asp-for="Name" class="form-label fw-bold"></label>
-        <input asp-for="Name" class="form-control" placeholder="Enter category name" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+        <label for="CatName" class="form-label fw-bold"></label>
+        <input type="text" id="CatName" Name="CatName" class="form-control" placeholder="Enter category name" />
+        <span asp-validation-for="CatName" class="text-danger"></span>
     </div>
 
     <button type="submit" class="btn btn-success">Create</button>
     <a asp-action="Industries" class="btn btn-secondary">Cancel</a>
 </form>
-
-
-@* @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-} *@

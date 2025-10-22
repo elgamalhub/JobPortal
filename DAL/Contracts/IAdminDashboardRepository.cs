@@ -32,5 +32,6 @@ namespace DAL.Contracts
         Task AddJobCategoryAsync(JobCategory category);
         Task UpdateJobCategoryAsync(JobCategory category);
         Task DeleteJobCategoryAsync(Guid id);
+        Task<List<JobType>> GetJobTypesAsync();
     }
 }

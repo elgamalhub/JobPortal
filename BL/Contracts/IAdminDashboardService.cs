@@ -31,11 +31,12 @@ public interface IAdminDashboardService
     Task UpdateJobCategoryAsync(JobCategoryDto dto);
     Task DeleteJobCategoryAsync(Guid id);
 
-
+    Task<List<JobTypeDto>> GetJobTypesAsync();
     Task CreateJobTypeAsync(JobTypeDto dto);
     Task UpdateJobTypeAsync(JobTypeDto dto);
     Task DeleteJobTypeAsync(Guid id);
 
 
     Task<List<ApplicationUserDto>> GetUsersAsync();
+
 }

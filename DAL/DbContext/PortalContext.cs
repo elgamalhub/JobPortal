@@ -89,6 +89,7 @@ namespace DAL.DbContext
             // -------------- JobCategory --------------
             builder.Entity<JobCategory>(e =>
             {
+
                 e.HasIndex(x => x.Name).IsUnique();
             });
 

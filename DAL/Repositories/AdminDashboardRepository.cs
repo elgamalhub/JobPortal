@@ -176,5 +176,13 @@ namespace DAL.Repositories
             }
         }
 
+        public async  Task<List<JobType>> GetJobTypesAsync()
+        {
+            var types =  await _context.JobTypes
+                .Include(t => t.JobPosts)
+                .ToListAsync();
+
+            return types;
+        }
     }
 }

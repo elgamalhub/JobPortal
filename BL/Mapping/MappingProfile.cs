@@ -29,7 +29,7 @@ namespace BL.Mapping
             CreateMap<Application, ApplicationDto>().AfterMap((src, dst) => { dst.AppliedAt = src.CreatedDate ?? DateTime.MinValue; }).ReverseMap();
             CreateMap<ApplicationUser, ApplicationUserDto>().ReverseMap();
             CreateMap<Company, CompanyDto>().ReverseMap();
-            CreateMap<JobCategory, JobCategoryDto>().ReverseMap();
+            CreateMap<JobCategory, JobCategoryDto>().ForMember(o=>o.CatName,o=>o.MapFrom(s=>s.Name)).ReverseMap();
             CreateMap<JobPost, JobPostDto>().AfterMap((src, dst) => { dst.PublishedAt = src.CreatedDate; }).ReverseMap();
             CreateMap<JobType, JobTypeDto>().ReverseMap();
             CreateMap<CVFile, CVFileDto>().ReverseMap()
