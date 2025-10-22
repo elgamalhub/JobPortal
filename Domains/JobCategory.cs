@@ -13,6 +13,6 @@ namespace Domains
         [Required, MaxLength(120)]
         public string Name { get; set; } = string.Empty;
 
-        public List<JobPost> JobPosts { get; set; } = new List<JobPost>();
+        public List<JobPost> ?JobPosts { get; set; } = new List<JobPost>();
     }
 }

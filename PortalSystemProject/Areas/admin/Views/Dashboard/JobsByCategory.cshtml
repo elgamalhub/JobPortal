@@ -1,5 +1,7 @@
-﻿@using Domains
-@model BL.Dtos.Common.PagedResultDto<Domains.JobPost>
+﻿@using BL.Dtos
+@using BL.Dtos.Common
+
+@model PagedResultDto<JobPostDto>
 
 @{
     ViewData["Title"] = "Jobs in " + ViewBag.CategoryName;

@@ -1,4 +1,5 @@
 ﻿using BL.Dtos.Base;
+using Domains;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,5 +18,7 @@ namespace BL.Dtos
         public string? Description { get; set; }
         public byte Status { get; set; }          // 1=Approved, 0=Pending
         public DateTime CreatedAt { get; set; }
+        public List<EmployerProfile> EmployerProfiles { get; set; } = new List<EmployerProfile>();
+        public List<JobPost> JobPosts { get; set; } = new List<JobPost>();
     }
 }

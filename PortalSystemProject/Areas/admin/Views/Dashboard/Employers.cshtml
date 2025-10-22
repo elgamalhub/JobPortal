@@ -1,5 +1,7 @@
-﻿@using Domains
-@model BL.Dtos.Common.PagedResultDto<Domains.EmployerProfile>
+﻿@using BL.Dtos
+@using BL.Dtos.Common
+@using Domains
+@model IEnumerable<EmployerProfileDto>
 
 @{
     ViewData["Title"] = "Employers";
@@ -18,12 +20,12 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var employer in Model.Items)
+        @foreach (var employer in Model)
         {
             <tr id="row-@employer.Id">
-                <td>@employer.User.UserName</td>
-                <td>@employer.User.Email</td>
-                <td>@employer.Company?.Name</td>
+                <td>@employer.EmpName</td>
+                <td>@employer.EmpEmail</td>
+                <td>@employer.CompanyName</td>
                 @* <td>
                     <select class="form-select form-select-sm status-select" data-id="@employer.Id" style="min-width: 140px;">
                         <option value="Pending" @(employer.Status == EmployerStatus.Pending ? "selected" : "")>Pending</option>
@@ -40,8 +42,7 @@
         }
     </tbody>
 </table>
-
-@await Html.PartialAsync("_Pagination", Model)
+@* @await Html.PartialAsync("_Pagination", Model)  *@
 
 @section Scripts {
     <script>

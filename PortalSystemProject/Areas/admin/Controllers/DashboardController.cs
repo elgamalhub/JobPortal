@@ -3,9 +3,7 @@ using BL.Contracts;
 using BL.Dtos;
 using BL.Dtos.Common;
 using DAL.DbContext;
-using Domains;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace PortalSystemProject.Areas.admin.Controllers
 {
@@ -13,17 +11,17 @@ namespace PortalSystemProject.Areas.admin.Controllers
     public class DashboardController : Controller
     {
         private readonly IAdminDashboardService _dashboardService;
-        private readonly PortalContext _context;
+        //private PortalContext context;
         private readonly IMapper _mapper;
 
-        public DashboardController(IAdminDashboardService dashboardService, PortalContext context, IMapper mapper)
+        public DashboardController(IAdminDashboardService dashboardService, IMapper mapper)
         {
             _dashboardService = dashboardService;
-            _context = context;
             _mapper = mapper;
+            //context = portalContext;
         }
 
-        // -------------------- Dashboard --------------------
+
         [HttpGet]
         public async Task<IActionResult> Index(string period = "all")
         {
@@ -42,333 +40,117 @@ namespace PortalSystemProject.Areas.admin.Controllers
             return View();
         }
 
+
         [HttpGet]
-        public async Task<IActionResult> GetDashboardData(string period = "all")
+        public async Task<IActionResult> Employers(  )
         {
-            var data = await _dashboardService.GetDashboardSummaryAsync(period);
-            return Json(data);
+            var items = await _dashboardService.GetEmployersAsync();
+            //var result = new PagedResultDto<EmployerProfileDto>
+            //{
+            //    Items = items.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+            //    TotalCount = items.Count,
+            //    PageNumber = page,
+            //    PageSize = pageSize
+            //};
+            return View(items);
         }
 
-        // -------------------- Employers --------------------
+
         [HttpGet]
-        public IActionResult Employers(int page = 1, int pageSize = 10)
+        public async Task<IActionResult> Jobs( )
         {
-            var query = _context.EmployerProfiles
-                .Include(e => e.User)
-                .Include(e => e.Company)
-                .OrderByDescending(e => e.CreatedDate)
-                .AsQueryable();
-
-            var totalCount = query.Count();
-            var items = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
-            var result = new PagedResultDto<EmployerProfile>
-            {
-                Items = items,
-                TotalCount = totalCount,
-                PageNumber = page,
-                PageSize = pageSize
-            };
-
-            return View(result);
+            var items = await _dashboardService.GetJobsAsync();
+            //var result = new PagedResultDto<JobPostDto>
+            //{
+            //    Items = items.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+            //    TotalCount = items.Count,
+            //    PageNumber = page,
+            //    PageSize = pageSize
+            //};
+            return View(items);
         }
 
-        //[HttpPost]
-        //public async Task<IActionResult> UpdateEmployerStatus([FromBody] EmployerStatusUpdateDto request)
-        //{
-        //    var employer = await _context.EmployerProfiles.FindAsync(request.Id);
-        //    if (employer == null)
-        //        return NotFound();
-
-        //    if (!Enum.TryParse<EmployerStatus>(request.Status, true, out var parsedStatus))
-        //        return BadRequest("Invalid status value.");
-
-        //    employer.Status = parsedStatus;
-        //    _context.EmployerProfiles.Update(employer);
-        //    await _context.SaveChangesAsync();
-
-        //    return Ok(new { message = "Status updated successfully ✅" });
-        //}
-
-        public class EmployerStatusUpdateDto
-        {
-            public Guid Id { get; set; }
-            public string Status { get; set; } = string.Empty;
-        }
-
-
-        // -------------------- Jobs --------------------
-        [HttpGet]
-        public IActionResult Jobs(int page = 1, int pageSize = 10)
-        {
-            var query = _context.JobPosts
-                .Include(j => j.Company)
-                .Include(j => j.JobCategory)
-                .Include(j => j.JobType)
-                .Include(j => j.Applications)
-                .OrderByDescending(j => j.CreatedDate)
-                .AsQueryable();
-
-            var totalCount = query.Count();
-            var items = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
-            var result = new PagedResultDto<JobPost>
-            {
-                Items = items,
-                TotalCount = totalCount,
-                PageNumber = page,
-                PageSize = pageSize
-            };
-
-            return View(result);
-        }
         [HttpPost]
         public async Task<IActionResult> ToggleJobStatus([FromBody] JobStatusToggleDto request)
         {
-            var job = await _context.JobPosts.FindAsync(request.Id);
+            var job = await _dashboardService.GetJobByIdAsync(request.Id);
             if (job == null)
                 return NotFound();
 
             job.IsActive = request.IsActive;
-            _context.JobPosts.Update(job);
-            await _context.SaveChangesAsync();
 
             return Ok(new { message = "Job status updated successfully ✅", isActive = job.IsActive });
         }
 
-
         [HttpGet]
-        public IActionResult Details(Guid id)
+        public async Task<IActionResult> Details(Guid id)
         {
-            var job = _context.JobPosts
-                .Include(j => j.Company)
-                .Include(j => j.JobCategory)
-                .Include(j => j.JobType)
-                .FirstOrDefault(j => j.Id == id);
-
+            var job = await _dashboardService.GetJobByIdAsync(id);
             if (job == null)
                 return NotFound();
-
             return View(job);
         }
 
         [HttpGet]
-        public IActionResult Delete(Guid id)
+        public async Task<IActionResult> Delete(Guid id)
         {
-            var job = _context.JobPosts.FirstOrDefault(j => j.Id == id);
-            if (job == null)
-                return NotFound();
-
-            _context.JobPosts.Remove(job);
-            _context.SaveChanges();
-
-            TempData["Success"] = "Job deleted successfully!";
+            await _dashboardService.DeleteJobAsync(id);
+            TempData["Success"] = "Job deleted successfully! 🗑️";
             return RedirectToAction("Jobs");
         }
 
-        // -------------------- Companies --------------------
+
         [HttpGet]
-        public IActionResult Companies(int page = 1, int pageSize = 10)
+        public async Task<IActionResult> Companies( )
         {
-            var query = _context.Companies
-                .Include(c => c.JobPosts)
-                .Include(c => c.EmployerProfiles)
-                .OrderBy(c => c.Name)
-                .AsQueryable();
-
-            var totalCount = query.Count();
-            var items = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
-            var result = new PagedResultDto<Company>
-            {
-                Items = items,
-                TotalCount = totalCount,
-                PageNumber = page,
-                PageSize = pageSize
-            };
-
-            return View(result);
+            var items = await _dashboardService.GetCompaniesAsync();
+            //var result = new PagedResultDto<CompanyDto>
+            //{
+            //    Items = items.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+            //    TotalCount = items.Count,
+            //    PageNumber = page,
+            //    PageSize = pageSize
+            //};
+            return View(items);
         }
 
-        // -------------------- Job Seekers --------------------
+
         [HttpGet]
-        public IActionResult JobSeekers(int page = 1, int pageSize = 10)
+        public async Task<IActionResult> JobSeekers( )
         {
-            var query = _context.JobSeekerProfiles
-                .Include(j => j.Applications)
-                .Include(i => i.CVFiles)
-                .Include(i => i.SavedJobs)
-                .OrderByDescending(j => j.CreatedDate)
-                .AsQueryable();
+            var items = await _dashboardService.GetJobSeekersAsync();
+            
 
-            var totalCount = query.Count();
-            var items = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
-            var result = new PagedResultDto<JobSeekerProfile>
-            {
-                Items = items,
-                TotalCount = totalCount,
-                PageNumber = page,
-                PageSize = pageSize
-            };
-
-            return View(result);
+            return View(items);
         }
 
-        // -------------------- Industries --------------------
-        [HttpGet]
-        public IActionResult Industries(int page = 1, int pageSize = 10)
-        {
-            var query = _context.JobCategories
-                .Include(i => i.JobPosts)
-                .ThenInclude(i => i.Company)
-                .AsQueryable();
-
-            var totalCount = query.Count();
-            var items = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
-            var result = new PagedResultDto<JobCategory>
-            {
-                Items = items,
-                TotalCount = totalCount,
-                PageNumber = page,
-                PageSize = pageSize
-            };
-
-            return View(result);
-        }
-
-        // -------------------- Jobs By Category --------------------
-        [HttpGet]
-        public IActionResult JobsByCategory(Guid id, int page = 1, int pageSize = 10)
-        {
-            var query = _context.JobPosts
-                .Include(j => j.Company)
-                .Include(j => j.JobCategory)
-                .Where(j => j.JobCategoryId == id);
-
-            var totalCount = query.Count();
-            var items = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
-            var categoryName = _context.JobCategories
-                .Where(c => c.Id == id)
-                .Select(c => c.Name)
-                .FirstOrDefault();
-
-            ViewBag.CategoryName = categoryName;
-
-            var result = new PagedResultDto<JobPost>
-            {
-                Items = items,
-                TotalCount = totalCount,
-                PageNumber = page,
-                PageSize = pageSize
-            };
-
-            return View(result);
-        }
-
-        // -------------------- Companies By Category --------------------
-        //[HttpGet]
-        //public IActionResult CompaniesByCategory(Guid id, int page = 1, int pageSize = 10)
-        //{
-        //    var query = _context.Companies
-        //        .Include(c => c.JobPosts)
-        //        .Include(c => c.EmployerProfiles)
-        //        .Where(c => c.JobCategoryId == id);
-
-        //    var totalCount = query.Count();
-        //    var items = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
-        //    var categoryName = _context.JobCategories
-        //        .Where(c => c.Id == id)
-        //        .Select(c => c.Name)
-        //        .FirstOrDefault();
-
-        //    ViewBag.CategoryName = categoryName;
-
-        //    var result = new PagedResultDto<Company>
-        //    {
-        //        Items = items,
-        //        TotalCount = totalCount,
-        //        PageNumber = page,
-        //        PageSize = pageSize
-        //    };
-
-        //    return View(result);
-        //}
-
-
-
 
         [HttpGet]
-        public IActionResult CompanyDetails(Guid id)
+        public async Task<IActionResult> Industries()
         {
-            var company = _context.Companies
-                .Include(c => c.JobPosts)
-                .Include(c => c.EmployerProfiles)
-                .FirstOrDefault(c => c.Id == id);
-
-            if (company == null)
-                return NotFound();
-
-            return View(company);
-        }
-        [HttpGet]
-        public IActionResult EmployerDetails(Guid id)
-        {
-            var employer = _context.EmployerProfiles
-                .Include(e => e.User)
-                .Include(e => e.Company)
-                .FirstOrDefault(e => e.Id == id);
-
-            if (employer == null)
-                return NotFound();
-
-            return View(employer);
+            //var categories = context.JobCategories.ToList();
+           
+            var items = await _dashboardService.GetIndustriesAsync();
+            //var result = new PagedResultDto<JobCategoryDto>
+            //{
+            //    Items = items.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+            //    TotalCount = items.Count,
+            //    PageNumber = page,
+            //    PageSize = pageSize
+            //};
+            return View(items);
         }
 
         [HttpGet]
-        public IActionResult JobCategoryDetails(Guid id)
-        {
-            var category = _context.JobCategories
-                .Include(c => c.JobPosts)
-                .ThenInclude(j => j.Company)
-                .FirstOrDefault(c => c.Id == id);
-
-            if (category == null)
-                return NotFound();
-
-            return View(category);
-        }
-        [HttpGet]
-        public IActionResult JobTypeDetails(Guid id)
-        {
-            var type = _context.JobTypes
-                .Include(t => t.JobPosts)
-                .ThenInclude(j => j.Company)
-                .FirstOrDefault(t => t.Id == id);
-
-            if (type == null)
-                return NotFound();
-
-            return View(type);
-        }// -------------------- Job Types Management --------------------
-        [HttpGet]
-        public IActionResult CreateJobType()
-        {
-            return View();
-        }
+        public IActionResult CreateJobType() => View();
 
         [HttpPost]
-        public async Task<IActionResult> CreateJobType(JobType model)
+        public async Task<IActionResult> CreateJobType(JobTypeDto model)
         {
             if (!ModelState.IsValid)
                 return View(model);
 
-            _context.JobTypes.Add(model);
-            await _context.SaveChangesAsync();
-
+            await _dashboardService.CreateJobTypeAsync(model);
             TempData["Success"] = "Job type created successfully ✅";
             return RedirectToAction("Industries");
         }
@@ -376,22 +158,24 @@ namespace PortalSystemProject.Areas.admin.Controllers
         [HttpGet]
         public async Task<IActionResult> UpdateJobType(Guid id)
         {
-            var type = await _context.JobTypes.FindAsync(id);
+            var types = await _dashboardService.GetIndustriesAsync();
+            var type = types.SelectMany(t => t.JobPosts)
+                            .Select(j => j.JobType)
+                            .FirstOrDefault(t => t != null && t.Id == id);
+
             if (type == null)
                 return NotFound();
 
-            return View(type);
+            return View(_mapper.Map<JobTypeDto>(type));
         }
 
         [HttpPost]
-        public async Task<IActionResult> UpdateJobType(JobType model)
+        public async Task<IActionResult> UpdateJobType(JobTypeDto model)
         {
             if (!ModelState.IsValid)
                 return View(model);
 
-            _context.JobTypes.Update(model);
-            await _context.SaveChangesAsync();
-
+            await _dashboardService.UpdateJobTypeAsync(model);
             TempData["Success"] = "Job type updated successfully ✅";
             return RedirectToAction("Industries");
         }
@@ -399,54 +183,45 @@ namespace PortalSystemProject.Areas.admin.Controllers
         [HttpGet]
         public async Task<IActionResult> DeleteJobType(Guid id)
         {
-            var type = await _context.JobTypes.FindAsync(id);
-            if (type == null)
-                return NotFound();
-
-            _context.JobTypes.Remove(type);
-            await _context.SaveChangesAsync();
-
+            await _dashboardService.DeleteJobTypeAsync(id);
             TempData["Success"] = "Job type deleted successfully 🗑️";
             return RedirectToAction("Industries");
-        }// -------------------- Job Categories Management --------------------
-        [HttpGet]
-        public IActionResult CreateJobCategory()
-        {
-            return View();
         }
 
+
+        [HttpGet]
+        public IActionResult CreateJobCategory() => View();
+
         [HttpPost]
-        public async Task<IActionResult> CreateJobCategory(JobCategory model)
+        public async Task<IActionResult> CreateJobCategory(JobCategoryDto model)
         {
             if (!ModelState.IsValid)
                 return View(model);
 
-            _context.JobCategories.Add(model);
-            await _context.SaveChangesAsync();
+            await _dashboardService.CreateJobCategoryAsync(model);
 
             TempData["Success"] = "Job category created successfully ✅";
             return RedirectToAction("Industries");
         }
 
+
         [HttpGet]
         public async Task<IActionResult> UpdateJobCategory(Guid id)
         {
-            var category = await _context.JobCategories.FindAsync(id);
+            var categories = await _dashboardService.GetIndustriesAsync();
+            var category = categories.FirstOrDefault(c => c.Id == id);
             if (category == null)
                 return NotFound();
-
             return View(category);
         }
 
         [HttpPost]
-        public async Task<IActionResult> UpdateJobCategory(JobCategory model)
+        public async Task<IActionResult> UpdateJobCategory(JobCategoryDto model)
         {
             if (!ModelState.IsValid)
                 return View(model);
 
-            _context.JobCategories.Update(model);
-            await _context.SaveChangesAsync();
-
+            await _dashboardService.UpdateJobCategoryAsync(model);
             TempData["Success"] = "Job category updated successfully ✅";
             return RedirectToAction("Industries");
         }
@@ -454,250 +229,19 @@ namespace PortalSystemProject.Areas.admin.Controllers
         [HttpGet]
         public async Task<IActionResult> DeleteJobCategory(Guid id)
         {
-            var category = await _context.JobCategories.FindAsync(id);
-            if (category == null)
-                return NotFound();
-
-            _context.JobCategories.Remove(category);
-            await _context.SaveChangesAsync();
-
+            await _dashboardService.DeleteJobCategoryAsync(id);
             TempData["Success"] = "Job category deleted successfully 🗑️";
             return RedirectToAction("Industries");
         }
 
 
+        [HttpGet]
+        public async Task<IActionResult> JobsByCategory(Guid id )
+        {
+            var items = await _dashboardService.GetJobsByCategoryAsync(id);
 
+
+            return View(items);
+        }
     }
 }
-
-
-
-//using AutoMapper;
-//using DAL.DbContext;
-//using Domains;
-//using Microsoft.AspNetCore.Mvc;
-//using Microsoft.EntityFrameworkCore;
-//using NuGet.Packaging;
-
-//namespace PortalSystemProject.Areas.admin.Controllers
-//{
-//    [Area("admin")]
-
-//    public class DashboardController : Controller
-//    {
-//        private readonly PortalContext portalContext1;
-//        private readonly IMapper mapper1;
-//        public DashboardController(PortalContext portalContext,IMapper mapper)
-//        {
-//            portalContext1 = portalContext;
-//            mapper1 = mapper;
-//        }
-
-//        [HttpGet]
-//        public IActionResult Index(string period = "all")
-//        {
-//            var now = DateTime.UtcNow;
-//            DateTime? fromDate = period switch
-//            {
-//                "week" => now.AddDays(-7),
-//                "month" => now.AddMonths(-1),
-//                _ => null
-//            };
-
-//             var jobs = portalContext1.JobPosts.AsQueryable();
-//            if (fromDate.HasValue)
-//                jobs = jobs.Where(j => j.CreatedDate >= fromDate.Value);
-
-//            ViewBag.UserCount = portalContext1.Users.Count();
-//            ViewBag.CompanyCount = portalContext1.Companies.Count();
-//            ViewBag.JobCount = jobs.Count();
-//            ViewBag.CategoryCount = portalContext1.JobCategories.Count();
-
-
-//            ViewBag.CategoryLabels = portalContext1.JobCategories
-//                .Select(c => c.Name)
-//                .ToList();
-
-//            ViewBag.CategoryJobCounts = portalContext1.JobCategories
-//                .Select(c => jobs.Count(j => j.JobCategoryId == c.Id))
-//                .ToList();
-
-
-//            ViewBag.CompanyLabels = portalContext1.Companies
-//                .Select(c => c.Name)
-//                .Take(8)
-//                .ToList();
-
-//            ViewBag.CompanyJobCounts = portalContext1.Companies
-//                .Select(c => jobs.Count(j => j.CompanyId == c.Id))
-//                .Take(8)
-//                .ToList();
-
-//            ViewBag.SelectedPeriod = period;
-
-//            return View();
-//        }
-
-
-
-//        [HttpGet]
-//        public IActionResult GetDashboardData(string period = "all")
-//        {
-//            var now = DateTime.UtcNow;
-//            DateTime? fromDate = period switch
-//            {
-//                "week" => now.AddDays(-7),
-//                "month" => now.AddMonths(-1),
-//                _ => null
-//            };
-
-//            var jobs = portalContext1.JobPosts.AsQueryable();
-//            if (fromDate.HasValue)
-//                jobs = jobs.Where(j => j.CreatedDate >= fromDate.Value);
-
-//            var data = new
-//            {
-//                userCount = portalContext1.Users.Count(),
-//                companyCount = portalContext1.Companies.Count(),
-//                jobCount = jobs.Count(),
-//                categoryCount = portalContext1.JobCategories.Count(),
-
-//                categoryLabels = portalContext1.JobCategories.Select(c => c.Name).ToList(),
-//                categoryJobCounts = portalContext1.JobCategories
-//                    .Select(c => jobs.Count(j => j.JobCategoryId == c.Id))
-//                    .ToList(),
-
-//                companyLabels = portalContext1.Companies.Select(c => c.Name).Take(8).ToList(),
-//                companyJobCounts = portalContext1.Companies
-//                    .Select(c => jobs.Count(j => j.CompanyId == c.Id))
-//                    .Take(8)
-//                    .ToList()
-//            };
-
-//            return Json(data);
-//        }
-
-
-//        [HttpGet]
-//        public IActionResult Employers()
-//        {
-//            var employers = portalContext1.EmployerProfiles.Include(d=> d.User).Include(d => d.Company).ToList();   
-//            return View(employers);
-//        }
-//        [HttpGet]
-//        public IActionResult Jobs()
-//        {
-//            var jobs = portalContext1.JobPosts
-//                .Include(j => j.Company)
-//                .Include(j => j.JobCategory)
-//                .Include(j => j.JobType)
-//                .Include(j => j.Applications)
-//                .ToList();
-
-//            return View(jobs);
-//        }
-
-
-
-
-
-
-//        [HttpGet]
-//        public IActionResult Details(Guid id)
-//        {
-//            var job = portalContext1.JobPosts
-//                .Include(j => j.Company)
-//                .Include(j => j.JobCategory)
-//                .Include(j => j.JobType)
-//                .FirstOrDefault(j => j.Id == id);
-
-//            if (job == null)
-//                return NotFound();
-
-//            return View(job);
-//        }
-
-
-//        [HttpGet]
-//        public IActionResult Delete(Guid id)
-//        {
-//            var job = portalContext1.JobPosts.FirstOrDefault(j => j.Id == id);
-//            if (job == null)
-//                return NotFound();
-
-//            portalContext1.JobPosts.Remove(job);
-//            portalContext1.SaveChanges();
-
-//            TempData["Success"] = "Job deleted successfully!";
-//            return RedirectToAction("Jobs");
-//        }
-
-//        [HttpGet]
-//        public IActionResult Users()
-//        {
-//            var users = portalContext1.Users.Include(u=>u.EmployerProfile).Include(u=>u.CreatedJobPosts).Include(u=>u.Applications).ToList();
-//            return View(users); 
-//        }
-
-//        [HttpGet]
-//        public IActionResult Companies()
-//        {
-//            var companies = portalContext1.Companies.Include(c=>c.JobPosts).Include(c=>c.EmployerProfiles).Include(c=>c.JobCategory).ToList();
-//            return View(companies);
-//        }
-//        [HttpGet]
-//        public IActionResult JobSeekers()
-//        {
-//            var jobSeekers = portalContext1.JobSeekerProfiles.Include(j=>j.Applications).Include(i=>i.CVFiles).Include(i=>i.SavedJobs)
-//                .ToList();
-//            return View(jobSeekers);
-//        }
-//        [HttpGet]
-//        public IActionResult Industries()
-//        {
-//            var categories = portalContext1.JobCategories.Include(i=>i.JobPosts).ThenInclude(i=>i.Company).ToList();
-//            return View(categories);
-//        }
-//        [HttpGet]
-//        public IActionResult JobsByCategory(Guid id)
-//        {
-//            var jobs = portalContext1.JobPosts
-//                .Include(j => j.Company)
-//                .Include(j => j.JobCategory)
-//                .Where(j => j.JobCategoryId == id)
-//                .ToList();
-
-//            var categoryName = portalContext1.JobCategories
-//                .Where(c => c.Id == id)
-//                .Select(c => c.Name)
-//                .FirstOrDefault();
-
-//            ViewBag.CategoryName = categoryName;
-
-//            return View(jobs);
-//        }
-//        [HttpGet]
-//        public IActionResult CompaniesByCategory(Guid id)
-//        {
-//            var companies = portalContext1.Companies
-//                .Include(c => c.JobCategory)
-//                .Include(c => c.EmployerProfiles)
-//                .Include(c => c.JobPosts)
-//                .Where(c => c.JobCategoryId == id)
-//                .ToList();
-
-//            var categoryName = portalContext1.JobCategories
-//                .Where(c => c.Id == id)
-//                .Select(c => c.Name)
-//                .FirstOrDefault();
-
-//            ViewBag.CategoryName = categoryName;
-
-//            return View(companies);
-//        }
-
-
-
-
-//    }
-//}

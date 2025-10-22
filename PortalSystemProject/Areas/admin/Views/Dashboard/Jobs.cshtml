@@ -1,5 +1,6 @@
 ﻿@using Domains
-@model BL.Dtos.Common.PagedResultDto<Domains.JobPost>
+@using BL.Dtos
+@model IEnumerable<JobPostDto>
 
 @{
     ViewData["Title"] = "Jobs";
@@ -20,12 +21,12 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var job in Model.Items)
+        @foreach (var job in Model)
         {
             <tr id="row-@job.Id">
                 <td>@job.Title</td>
                 <td>@job.Company?.Name ?? "N/A"</td>
-                <td>@job.JobCategory?.Name ?? "N/A"</td>
+                <td>@job.JobCategory?.CatName ?? "N/A"</td>
                 <td>@job.JobType?.Name ?? "N/A"</td>
                 <td>@job.CreatedDate.ToString()</td>
                 <td>
@@ -48,7 +49,7 @@
     </tbody>
 </table>
 
-@await Html.PartialAsync("_Pagination", Model)
+@* @await Html.PartialAsync("_Pagination", Model) *@
 
 @section Scripts {
     <script>

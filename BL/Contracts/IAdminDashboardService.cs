@@ -1,24 +1,41 @@
 ﻿using BL.Dtos.Dashboard;
-using Domains;
-using Domains.UserModel;
+using BL.Dtos;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
-namespace BL.Contracts
+public interface IAdminDashboardService
 {
-    public interface IAdminDashboardService
-    {
 
-        Task<DashboardSummaryDto> GetDashboardSummaryAsync(string period);
+    Task<DashboardSummaryDto> GetDashboardSummaryAsync(string period);
 
 
-        Task<List<EmployerProfile>> GetEmployersAsync();
-        Task<List<JobPost>> GetJobsAsync();
-        Task<JobPost?> GetJobByIdAsync(Guid id);
-        Task DeleteJobAsync(Guid id);
-        Task<List<ApplicationUser>> GetUsersAsync();
-        Task<List<Company>> GetCompaniesAsync();
-        Task<List<JobSeekerProfile>> GetJobSeekersAsync();
-        Task<List<JobCategory>> GetIndustriesAsync();
-        Task<List<JobPost>> GetJobsByCategoryAsync(Guid categoryId);
-        Task<List<Company>> GetCompaniesByCategoryAsync(Guid categoryId);
-    }
+    Task<List<EmployerProfileDto>> GetEmployersAsync();
+
+
+    Task<List<JobPostDto>> GetJobsAsync();
+    Task<JobPostDto?> GetJobByIdAsync(Guid id);
+    Task DeleteJobAsync(Guid id);
+    Task<List<JobPostDto>> GetJobsByCategoryAsync(Guid categoryId);
+
+
+    Task<List<CompanyDto>> GetCompaniesAsync();
+    Task<List<CompanyDto>> GetCompaniesByCategoryAsync(Guid categoryId);
+
+
+    Task<List<JobSeekerProfileDto>> GetJobSeekersAsync();
+
+
+    Task<List<JobCategoryDto>> GetIndustriesAsync();
+    Task CreateJobCategoryAsync(JobCategoryDto dto);
+    Task UpdateJobCategoryAsync(JobCategoryDto dto);
+    Task DeleteJobCategoryAsync(Guid id);
+
+
+    Task CreateJobTypeAsync(JobTypeDto dto);
+    Task UpdateJobTypeAsync(JobTypeDto dto);
+    Task DeleteJobTypeAsync(Guid id);
+
+
+    Task<List<ApplicationUserDto>> GetUsersAsync();
 }

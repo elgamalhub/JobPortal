@@ -15,7 +15,7 @@ namespace DAL.Repositories
             _context = context;
         }
 
-        // ---------------- Dashboard Summary ----------------
+
         public async Task<int> GetUserCountAsync()
             => await _context.Users.CountAsync();
 
@@ -59,7 +59,7 @@ namespace DAL.Repositories
             return (labels, counts);
         }
 
-        // ---------------- Management ----------------
+
         public async Task<List<EmployerProfile>> GetEmployersAsync()
             => await _context.EmployerProfiles
                 .Include(e => e.User)
@@ -114,21 +114,67 @@ namespace DAL.Repositories
         public async Task<List<JobCategory>> GetIndustriesAsync()
             => await _context.JobCategories
                 .Include(c => c.JobPosts)
-                .ThenInclude(p => p.Company)
+                //.ThenInclude(p => p.Company)
                 .ToListAsync();
 
         public async Task<List<JobPost>> GetJobsByCategoryAsync(Guid categoryId)
             => await _context.JobPosts
+                 .Include(j => j.JobCategory)
                 .Include(j => j.Company)
-                .Include(j => j.JobCategory)
                 .Where(j => j.JobCategoryId == categoryId)
                 .ToListAsync();
 
         public async Task<List<Company>> GetCompaniesByCategoryAsync(Guid categoryId)
             => await _context.Companies
-                .Include(c => c.JobPosts)
-                .Include(c => c.EmployerProfiles)
+                //.Include(c => c.EmployerProfiles)?
+                //.Include(c => c.EmployerProfiles)
                 //.Where(c => c.JobCategoryId == categoryId)
                 .ToListAsync();
+
+        public async Task AddJobTypeAsync(JobType type)
+        {
+            _context.JobTypes.Add(type);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task UpdateJobTypeAsync(JobType type)
+        {
+            _context.JobTypes.Update(type);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteJobTypeAsync(Guid id)
+        {
+            var type = await _context.JobTypes.FindAsync(id);
+            if (type != null)
+            {
+                _context.JobTypes.Remove(type);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+
+        public async Task AddJobCategoryAsync(JobCategory category)
+        {
+            _context.JobCategories.Add(category);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task UpdateJobCategoryAsync(JobCategory category)
+        {
+            _context.JobCategories.Update(category);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteJobCategoryAsync(Guid id)
+        {
+            var category = await _context.JobCategories.FindAsync(id);
+            if (category != null)
+            {
+                _context.JobCategories.Remove(category);
+                await _context.SaveChangesAsync();
+            }
+        }
+
     }
 }

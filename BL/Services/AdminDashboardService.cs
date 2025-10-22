@@ -1,4 +1,6 @@
-﻿using BL.Contracts;
+﻿using AutoMapper;
+using BL.Contracts;
+using BL.Dtos;
 using BL.Dtos.Dashboard;
 using DAL.Contracts;
 using Domains;
@@ -7,16 +9,18 @@ using Domains.UserModel;
 public class AdminDashboardService : IAdminDashboardService
 {
     private readonly IAdminDashboardRepository _repo;
+    private readonly IMapper _mapper;
 
-    public AdminDashboardService(IAdminDashboardRepository repo)
+    public AdminDashboardService(IAdminDashboardRepository repo,IMapper mapper)
     {
         _repo = repo;
+        _mapper= mapper;
     }
 
-    // ------------------- Dashboard Summary -------------------
+
     private DateTime? GetStartDate(string period)
     {
-        var now = DateTime.UtcNow;
+        var now = DateTime.Now;
         return period switch
         {
             "week" => now.AddDays(-7),
@@ -46,35 +50,103 @@ public class AdminDashboardService : IAdminDashboardService
 
 
 
-    public async Task<List<EmployerProfile>> GetEmployersAsync()
-        => await _repo.GetEmployersAsync();
+    public async Task<List<EmployerProfileDto>> GetEmployersAsync()
+    {
+        var employers = await _repo.GetEmployersAsync();
+        return _mapper.Map<List<EmployerProfileDto>>(employers);
+    }
 
-    public async Task<List<JobPost>> GetJobsAsync()
-        => await _repo.GetJobsAsync();
+    public async Task<List<JobPostDto>> GetJobsAsync()
+     
+    {
+        var jobs = await _repo.GetJobsAsync();
+        return _mapper.Map<List<JobPostDto>>(jobs);
+    }
 
-    public async Task<JobPost?> GetJobByIdAsync(Guid id)
-        => await _repo.GetJobByIdAsync(id);
+    public async Task<JobPostDto?> GetJobByIdAsync(Guid id)
+       {
+        var job = await _repo.GetJobByIdAsync(id);
+        return job == null ? null : _mapper.Map<JobPostDto>(job);
+    }
 
     public async Task DeleteJobAsync(Guid id)
         => await _repo.DeleteJobAsync(id);
 
-    public async Task<List<ApplicationUser>> GetUsersAsync()
-        => await _repo.GetUsersAsync();
+    public async Task<List<ApplicationUserDto>> GetUsersAsync()
+    {
+        var users = await _repo.GetUsersAsync();
+        return _mapper.Map<List<ApplicationUserDto>>(users);
+    }
 
-    public async Task<List<Company>> GetCompaniesAsync()
-        => await _repo.GetCompaniesAsync();
+    public async Task<List<CompanyDto>> GetCompaniesAsync()
+    {
+        var companies = await _repo.GetCompaniesAsync();
+        return _mapper.Map<List<CompanyDto>>(companies);
+    }
 
-    public async Task<List<JobSeekerProfile>> GetJobSeekersAsync()
-        => await _repo.GetJobSeekersAsync();
+    public async Task<List<JobSeekerProfileDto>> GetJobSeekersAsync()
+    {
+        var jobSeekers = await _repo.GetJobSeekersAsync();
+        return _mapper.Map<List<JobSeekerProfileDto>>(jobSeekers);
 
-    public async Task<List<JobCategory>> GetIndustriesAsync()
-        => await _repo.GetIndustriesAsync();
+    }
 
-    public async Task<List<JobPost>> GetJobsByCategoryAsync(Guid categoryId)
-        => await _repo.GetJobsByCategoryAsync(categoryId);
+    public async Task<List<JobCategoryDto>> GetIndustriesAsync()
+     {
+        var categories = await _repo.GetIndustriesAsync();
+        return _mapper.Map<List<JobCategoryDto>>(categories);
+    }
 
-    public async Task<List<Company>> GetCompaniesByCategoryAsync(Guid categoryId)
-        => await _repo.GetCompaniesByCategoryAsync(categoryId);
+    public async Task<List<JobPostDto>> GetJobsByCategoryAsync(Guid categoryId)
+    {
+        var jobs = await _repo.GetJobsByCategoryAsync(categoryId);
+        return _mapper.Map<List<JobPostDto>>(jobs);
+    }
+
+    public async Task<List<CompanyDto>> GetCompaniesByCategoryAsync(Guid categoryId)
+    {
+        var companies = await _repo.GetCompaniesByCategoryAsync(categoryId);
+        return _mapper.Map<List<CompanyDto>>(companies);
+    }
+    public async Task CreateJobTypeAsync(JobTypeDto type)
+    {
+        var jobType = _mapper.Map<JobType>(type);
+        type.Id = Guid.NewGuid();
+        await _repo.AddJobTypeAsync(jobType);
+
+    }
+
+    public async Task UpdateJobTypeAsync(JobTypeDto type)
+    {
+        var jobType = _mapper.Map<JobType>(type);
+        await _repo.UpdateJobTypeAsync(jobType);
+
+    }
+
+
+    public async Task DeleteJobTypeAsync(Guid id)
+        => await _repo.DeleteJobTypeAsync(id);
+
+
+
+    public async Task CreateJobCategoryAsync(JobCategoryDto dto)
+    {
+        var category = new JobCategory{ Name = dto.CatName };
+        category.Id = Guid.NewGuid();
+        await _repo.AddJobCategoryAsync(category);
+    }
+
+    public async Task UpdateJobCategoryAsync(JobCategoryDto dto)
+    {
+        var category = _mapper.Map<JobCategory>(dto);
+        await _repo.UpdateJobCategoryAsync(category);
+
+    }
+
+
+    public async Task DeleteJobCategoryAsync(Guid id)
+        => await _repo.DeleteJobCategoryAsync(id);
+
 
 
 }

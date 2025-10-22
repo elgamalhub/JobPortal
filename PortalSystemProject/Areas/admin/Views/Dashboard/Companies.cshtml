@@ -1,5 +1,6 @@
 ﻿@using Domains
-@model BL.Dtos.Common.PagedResultDto<Domains.Company>
+@using BL.Dtos
+@model IEnumerable<CompanyDto>
 
 @{
     var title = "Companies";
@@ -20,7 +21,7 @@
         </tr>
         </thead>
     <tbody>
-        @foreach (var company in Model.Items)
+        @foreach (var company in Model)
         {
             <tr>
                 <td>@company.Name</td>
@@ -39,4 +40,4 @@
 
 
 </table>
-@await Html.PartialAsync("_Pagination", Model)
+@* @await Html.PartialAsync("_Pagination", Model) *@

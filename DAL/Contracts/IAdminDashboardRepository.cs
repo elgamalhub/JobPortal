@@ -5,7 +5,7 @@ namespace DAL.Contracts
 {
     public interface IAdminDashboardRepository
     {
-        // -------- Dashboard Summary --------
+
         Task<int> GetUserCountAsync();
         Task<int> GetCompanyCountAsync();
         Task<int> GetJobCountAsync(DateTime? fromDate = null);
@@ -13,7 +13,7 @@ namespace DAL.Contracts
         Task<(List<string> labels, List<int> counts)> GetJobsByCategoryAsync(DateTime? fromDate = null);
         Task<(List<string> labels, List<int> counts)> GetJobsByCompanyAsync(DateTime? fromDate = null);
 
-        // -------- Management --------
+
         Task<List<EmployerProfile>> GetEmployersAsync();
         Task<List<JobPost>> GetJobsAsync();
         Task<JobPost?> GetJobByIdAsync(Guid id);
@@ -24,5 +24,13 @@ namespace DAL.Contracts
         Task<List<JobCategory>> GetIndustriesAsync();
         Task<List<JobPost>> GetJobsByCategoryAsync(Guid categoryId);
         Task<List<Company>> GetCompaniesByCategoryAsync(Guid categoryId);
+        Task AddJobTypeAsync(JobType type);
+        Task UpdateJobTypeAsync(JobType type);
+        Task DeleteJobTypeAsync(Guid id);
+
+
+        Task AddJobCategoryAsync(JobCategory category);
+        Task UpdateJobCategoryAsync(JobCategory category);
+        Task DeleteJobCategoryAsync(Guid id);
     }
 }
