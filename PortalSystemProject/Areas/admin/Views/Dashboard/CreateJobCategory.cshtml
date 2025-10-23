@@ -1,10 +1,10 @@
 ﻿@model BL.Dtos.JobCategoryDto
 
-<h2>Create New Job Category</h2>
-<form asp-area="admin" asp-controller="Dashboard" asp-action="CreateJobCategory" method="post">
-    <div class="mb-3">
+<h2 class="m-2">Create New Job Category</h2>
+<form asp-area="admin" asp-controller="Dashboard" asp-action="CreateJobCategory" method="post" >
+    <div class="m-3">
         <label for="CatName" class="form-label fw-bold"></label>
-        <input type="text" id="CatName" Name="CatName" class="form-control" placeholder="Enter category name" />
+        <input type="text" id="CatName" Name="Name" class="form-control" placeholder="Enter category name" />
         <span asp-validation-for="CatName" class="text-danger"></span>
     </div>
 

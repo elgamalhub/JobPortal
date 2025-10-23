@@ -20,26 +20,34 @@ namespace PortalSystemProject.Areas.admin.Controllers
             _mapper = mapper;
             //context = portalContext;
         }
+        [HttpGet]
+        public IActionResult Index() => View();
 
+
+        //[HttpGet]
+        //public async Task<IActionResult> Index(string period = "all")
+        //{
+        //    var data = await _dashboardService.GetDashboardSummaryAsync(period);
+
+        //    ViewBag.SelectedPeriod = period;
+        //    ViewBag.UserCount = data.UserCount;
+        //    ViewBag.CompanyCount = data.CompanyCount;
+        //    ViewBag.JobCount = data.JobCount;
+        //    ViewBag.CategoryCount = data.CategoryCount;
+        //    ViewBag.CategoryLabels = data.CategoryLabels;
+        //    ViewBag.CategoryJobCounts = data.CategoryJobCounts;
+        //    ViewBag.CompanyLabels = data.CompanyLabels;
+        //    ViewBag.CompanyJobCounts = data.CompanyJobCounts;
+
+        //    return View();
+        //}
 
         [HttpGet]
-        public async Task<IActionResult> Index(string period = "all")
+        public async Task<IActionResult> GetDashboardData(string period = "all")
         {
             var data = await _dashboardService.GetDashboardSummaryAsync(period);
-
-            ViewBag.SelectedPeriod = period;
-            ViewBag.UserCount = data.UserCount;
-            ViewBag.CompanyCount = data.CompanyCount;
-            ViewBag.JobCount = data.JobCount;
-            ViewBag.CategoryCount = data.CategoryCount;
-            ViewBag.CategoryLabels = data.CategoryLabels;
-            ViewBag.CategoryJobCounts = data.CategoryJobCounts;
-            ViewBag.CompanyLabels = data.CompanyLabels;
-            ViewBag.CompanyJobCounts = data.CompanyJobCounts;
-
-            return View();
+            return Json(data);
         }
-
 
         [HttpGet]
         public async Task<IActionResult> Employers(  )
@@ -56,6 +64,14 @@ namespace PortalSystemProject.Areas.admin.Controllers
         }
 
 
+        [HttpGet]
+        public async Task<IActionResult> EmployerDetails(Guid id)
+        {
+            var employer= await _dashboardService.GetEmployerByIdAsync(id);
+            if(employer == null)
+                return NotFound();  
+            return View(employer);
+        }
         [HttpGet]
         public async Task<IActionResult> Jobs( )
         {
@@ -83,7 +99,7 @@ namespace PortalSystemProject.Areas.admin.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Details(Guid id)
+        public async Task<IActionResult> JobDetails(Guid id)
         {
             var job = await _dashboardService.GetJobByIdAsync(id);
             if (job == null)
@@ -114,6 +130,14 @@ namespace PortalSystemProject.Areas.admin.Controllers
             return View(items);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> CompanyDetails(Guid id)
+        {
+            var cmp= await _dashboardService.GetCompanyByIdAsync(id);
+            if (cmp == null)
+                return NotFound();
+            return View(cmp);
+        }
 
         [HttpGet]
         public async Task<IActionResult> JobSeekers( )
@@ -125,11 +149,74 @@ namespace PortalSystemProject.Areas.admin.Controllers
         }
 
 
+       
+        [HttpGet]
+        public IActionResult CreateJobType() => View();
+
+        [HttpPost]
+        public async Task<IActionResult> CreateJobType(JobTypeDto model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            await _dashboardService.CreateJobTypeAsync(model);
+            TempData["Success"] = "Job type created successfully ✅";
+            return RedirectToAction("JobTypes");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> UpdateJobType(Guid id)
+        {
+            var types = await _dashboardService.GetJobTypesAsync();
+            var type = types.FirstOrDefault(c => c.Id == id);
+            if (type == null)
+                return NotFound();
+            return View(type);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateJobType(JobTypeDto model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            await _dashboardService.UpdateJobTypeAsync(model);
+
+            return RedirectToAction("JobTypes");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> DeleteJobType(Guid id)
+        {
+            await _dashboardService.DeleteJobTypeAsync(id);
+            TempData["Success"] = "Job type deleted successfully 🗑️";
+            return RedirectToAction("JobTypes");
+        }
+        [HttpGet]
+        public async Task<IActionResult> JobTypes()
+        {
+            var items = await _dashboardService.GetJobTypesAsync();
+            return View(items);
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> JobTypeDetails(Guid id)
+        {
+            var jobtype = await _dashboardService.GetJobTpeByIdAsync(id);
+
+            if (jobtype == null)
+                return NotFound();
+
+            return View(jobtype);
+        }
+
+
         [HttpGet]
         public async Task<IActionResult> Industries()
         {
             //var categories = context.JobCategories.ToList();
-           
+
             var items = await _dashboardService.GetIndustriesAsync();
             //var result = new PagedResultDto<JobCategoryDto>
             //{
@@ -153,72 +240,19 @@ namespace PortalSystemProject.Areas.admin.Controllers
         }
 
         [HttpGet]
-        public IActionResult CreateJobType() => View();
-
-        [HttpPost]
-        public async Task<IActionResult> CreateJobType(JobTypeDto model)
-        {
-            if (!ModelState.IsValid)
-                return View(model);
-
-            await _dashboardService.CreateJobTypeAsync(model);
-            TempData["Success"] = "Job type created successfully ✅";
-            return RedirectToAction("JobTypes");
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> UpdateJobType(Guid id)
-        {
-            var types = await _dashboardService.GetIndustriesAsync();
-            var type = types.SelectMany(t => t.JobPosts)
-                            .Select(j => j.JobType)
-                            .FirstOrDefault(t => t != null && t.Id == id);
-
-            if (type == null)
-                return NotFound();
-
-            return View(_mapper.Map<JobTypeDto>(type));
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> UpdateJobType(JobTypeDto model)
-        {
-            if (!ModelState.IsValid)
-                return View(model);
-
-            await _dashboardService.UpdateJobTypeAsync(model);
-            TempData["Success"] = "Job type updated successfully ✅";
-            return RedirectToAction("JobTypes");
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> DeleteJobType(Guid id)
-        {
-            await _dashboardService.DeleteJobTypeAsync(id);
-            TempData["Success"] = "Job type deleted successfully 🗑️";
-            return RedirectToAction("JobTypes");
-        }
-        [HttpGet]
-        public async Task<IActionResult> JobTypes()
-        {
-            var items = await _dashboardService.GetJobTypesAsync();
-            return View(items);
-        }
-
-        [HttpGet]
         public IActionResult CreateJobCategory() => View();
 
         [HttpPost]
         public async Task<IActionResult> CreateJobCategory(JobCategoryDto model)
         {
-            Console.WriteLine($"🟢 Value received from form: {model.CatName}");
+
 
             if (!ModelState.IsValid)
                 return View(model);
 
             await _dashboardService.CreateJobCategoryAsync(model);
 
-            TempData["Success"] = "Job category created successfully ✅";
+
             return RedirectToAction("Industries");
         }
 
@@ -240,7 +274,7 @@ namespace PortalSystemProject.Areas.admin.Controllers
                 return View(model);
 
             await _dashboardService.UpdateJobCategoryAsync(model);
-            TempData["Success"] = "Job category updated successfully ✅";
+
             return RedirectToAction("Industries");
         }
 

@@ -1,7 +1,6 @@
 ﻿@using BL.Dtos
-@using BL.Dtos.Common
 
-@model PagedResultDto<JobPostDto>
+@model IEnumerable<JobPostDto>
 
 @{
     ViewData["Title"] = "Jobs in " + ViewBag.CategoryName;
@@ -24,7 +23,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var job in Model.Items)
+        @foreach (var job in Model)
         {
             <tr>
                 <td>@job.Title</td>
@@ -36,4 +35,4 @@
         }
     </tbody>
 </table>
-@await Html.PartialAsync("_Pagination", Model)
+

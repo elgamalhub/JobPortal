@@ -33,5 +33,11 @@ namespace DAL.Contracts
         Task UpdateJobCategoryAsync(JobCategory category);
         Task DeleteJobCategoryAsync(Guid id);
         Task<List<JobType>> GetJobTypesAsync();
+        Task<EmployerProfile> GetEmployerByIdAsync(Guid id);
+        Task<Company> GetCompanyByIdAsync(Guid id);
+        Task<JobType> GetJobTypeByIdAsync(Guid id);
+        Task<(List<string> labels, List<int> counts)> GetJobGrowthOverTimeAsync(DateTime? fromDate = null);
+        Task<(List<string> labels, List<int> counts)> GetTopCompaniesByJobsAsync(DateTime? fromDate = null, int top = 5);
+
     }
 }

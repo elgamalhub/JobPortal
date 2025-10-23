@@ -9,7 +9,7 @@ namespace BL.Dtos
 {
     public class JobTypeDto:BaseDto
     {
-        public string TypeName { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
         public List<JobPostDto>? JobPosts { get; set; } = new List<JobPostDto>();
 
     }

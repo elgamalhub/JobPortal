@@ -14,6 +14,58 @@ namespace DAL.Repositories
         {
             _context = context;
         }
+        public async Task<(List<string> labels, List<int> counts)> GetTopCompaniesByJobsAsync(DateTime? fromDate = null, int top = 5)
+        {
+            var query = _context.JobPosts.AsQueryable();
+
+            if (fromDate.HasValue)
+                query = query.Where(j => j.CreatedDate >= fromDate.Value);
+
+            var topCompanies = await query
+                .Where(j => j.CompanyId != null)
+                .GroupBy(j => j.Company!.Name)
+                .Select(g => new
+                {
+                    CompanyName = g.Key,
+                    JobCount = g.Count()
+                })
+                .OrderByDescending(g => g.JobCount)
+                .Take(top)
+                .ToListAsync();
+
+            var labels = topCompanies.Select(g => g.CompanyName).ToList();
+            var counts = topCompanies.Select(g => g.JobCount).ToList();
+
+            return (labels, counts);
+        }
+
+        public async Task<(List<string> labels, List<int> counts)> GetJobGrowthOverTimeAsync(DateTime? fromDate = null)
+        {
+            var query = _context.JobPosts.AsQueryable();
+
+            if (fromDate.HasValue)
+                query = query.Where(j => j.CreatedDate >= fromDate.Value);
+
+            var growthData = await query
+                .Where(j => j.CreatedDate.HasValue)
+                .GroupBy(j => j.CreatedDate.Value.Date)
+                .Select(g => new
+                {
+                    Date = g.Key,
+                    Count = g.Count()
+                })
+                .OrderBy(g => g.Date)
+                .ToListAsync();
+
+            var labels = growthData.Select(g => g.Date.ToString("yyyy-MM-dd")).ToList();
+            var counts = growthData.Select(g => g.Count).ToList();
+
+            return (labels, counts);
+        }
+
+
+
+
 
 
         public async Task<int> GetUserCountAsync()
@@ -184,5 +236,38 @@ namespace DAL.Repositories
 
             return types;
         }
+
+        public async Task<EmployerProfile> GetEmployerByIdAsync(Guid id)
+        {
+            var employer = await _context.EmployerProfiles
+                .Include(e => e.User)
+                .Include(e => e.Company)
+                .FirstOrDefaultAsync(e => e.Id == id);
+            return employer;
+
+        }
+
+        public async Task<Company>  GetCompanyByIdAsync(Guid id)
+        {
+            var company = await _context.Companies
+                .Include(c => c.JobPosts)
+                .Include(c => c.EmployerProfiles)
+                .ThenInclude(c=>c.User)
+                .FirstOrDefaultAsync(c => c.Id == id);
+            return company;
+
+        }
+
+        public async Task<JobType> GetJobTypeByIdAsync(Guid id)
+        {
+
+            var jobtypes =   _context.JobTypes.Include(c => c.JobPosts);
+
+                var jobtype= await jobtypes.FirstOrDefaultAsync(c => c.Id == id);
+
+            return jobtype;
+        }
+
+
     }
 }

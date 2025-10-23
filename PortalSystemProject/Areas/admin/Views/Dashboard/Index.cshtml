@@ -33,6 +33,26 @@
             </div>
         </div>
     </div>
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-center text-secondary">Jobs Growth Over Time</h5>
+                    <canvas id="growthChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-center text-secondary">Top 5 Companies by Jobs</h5>
+                    <canvas id="topCompaniesChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -85,7 +105,7 @@
         `;
     }
 
-     function updateCharts(data) {
+    function updateCharts(data) {
         if (categoryChart) categoryChart.destroy();
         if (companyChart) companyChart.destroy();
 
@@ -114,6 +134,37 @@
                 }]
             },
             options: { scales: { y: { beginAtZero: true } } }
+        });
+
+         new Chart(document.getElementById('growthChart'), {
+            type: 'line',
+            data: {
+                labels: data.jobGrowthLabels,
+                datasets: [{
+                    label: 'Jobs Created',
+                    data: data.jobGrowthCounts,
+                    borderColor: '#198754',
+                    tension: 0.3,
+                    fill: false
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+
+         new Chart(document.getElementById('topCompaniesChart'), {
+            type: 'bar',
+            data: {
+                labels: data.topCompaniesLabels,
+                datasets: [{
+                    label: 'Job Count',
+                    data: data.topCompaniesCounts,
+                    backgroundColor: '#ffc107'
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                scales: { x: { beginAtZero: true } }
+            }
         });
     }
 

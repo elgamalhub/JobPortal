@@ -1,36 +1,13 @@
 ﻿@using BL.Dtos
-@model JobTypeDto
-@{
-    ViewData["Title"] = "Job Type Details";
-}
+@model JobTypeDto;
 
-<h2>Job Type Details</h2>
+<h1 class="m-2">Job Type Details</h1>
 
-<div class="card p-4 shadow-sm">
+<div class="card my-3 p-4 shadow-sm">
     <dl class="row">
         <dt class="col-sm-3">Name</dt>
-        <dd class="col-sm-9">@Model.TypeName</dd>
-
-        <dt class="col-sm-3">Created Date</dt>
-
-
-        <dt class="col-sm-3">Jobs using this Type</dt>
-        <dd class="col-sm-9">
-            @if (Model.JobPosts.Any())
-            {
-                <ul>
-                    @foreach (var job in Model.JobPosts)
-                    {
-                        <li>@job.Title (@job.Company?.Name)</li>
-                    }
-                </ul>
-            }
-            else
-            {
-                <span>No jobs available.</span>
-            }
-        </dd>
+        <dd class="col-sm-9">@Model?.Name</dd>
     </dl>
 
-    <a asp-action="Industries" class="btn btn-secondary">Back to List</a>
+    @* <a asp-action="JobTypes" class="btn btn-secondary">Back to List</a> *@
 </div>

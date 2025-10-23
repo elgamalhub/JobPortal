@@ -6,38 +6,132 @@
     var title = "Companies";
 }
 
-<h1>@title</h1>
-
-<table class="table">
-   
-   
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Website</th>
-            <th>Country</th>
-            <th>City</th>
-            <th>Jobs Count</th>
-        </tr>
-        </thead>
+<h1 class="m-2">@title</h1> 
+<div class="row m-3"> <div class="col-md-4 mb-2"> 
+    <input id="searchInput" type="text" class="form-control" placeholder="Search by name, website, or city..." /> 
+    </div>
+    <div class="col-md-3 mb-2"> 
+        <select id="countryFilter" class="form-select"> 
+            <option value="">All Countries</option>
+            @foreach (var country in Model.Select(c => c.Country).Distinct().Where(c => !string.IsNullOrEmpty(c))) {
+<option value="@country">@country</option>
+}
+</select> 
+</div>
+<div class="col-md-3 m-2">
+    <select id="cityFilter" class="form-select">
+        <option value="">All Cities</option>
+        @foreach (var city in Model.Select(c => c.City).Distinct().Where(c => !string.IsNullOrEmpty(c))) {
+<option value="@city">@city</option>
+}
+</select>
+</div> 
+</div> 
+<table id="companiesTable" class="my-3 table table-striped align-middle"> 
+    <thead class="table-dark">
+    <tr>
+        <th>Name</th> 
+        <th>Website</th>
+        <th>Country</th>
+        <th>City</th> 
+        <th>Jobs Count</th> 
+        <th>Actions</th> 
+    </tr>
+    </thead>
     <tbody>
-        @foreach (var company in Model)
-        {
-            <tr>
-                <td>@company.Name</td>
-                <td>
-                    @if (!string.IsNullOrEmpty(company.Website))
-                    {
-                        <a href="@company.Website" target="_blank">@company.Website</a>
-                    }
-                </td>
-                <td>@company.Country</td>
-                <td>@company.City</td>
-                <td>@company.JobPosts.Count</td>
-            </tr>
+        @foreach (var company in Model) {
+<tr> 
+    <td>@company.Name</td>
+    <td> @if (!string.IsNullOrEmpty(company.Website)) {
+<a href="@company.Website" target="_blank">@company.Website</a>
+}
+ </td> 
+ <td>@company.Country</td> 
+ <td>@company.City</td>
+ <td>@company.JobPosts?.Count()</td> 
+ <td>
+     <a class="btn btn-info btn-sm me-2" href="@Url.Action("CompanyDetails", "Dashboard", new { area = "admin", id = company.Id })"> Details </a> </td> </tr>
+}
+ </tbody> </table>
+<script>
+    const searchInput = document.getElementById("searchInput");
+    const countryFilter = document.getElementById("countryFilter");
+    const cityFilter = document.getElementById("cityFilter");
+    const table = document.getElementById("companiesTable");
+    const rows = Array.from(table.querySelectorAll("tbody tr"));
+    const rowsPerPage = 10;
+    let currentPage = 1;
+
+    // إنشاء pagination container
+    const pagination = document.createElement("ul");
+    pagination.className = "pagination justify-content-center mt-3";
+    table.parentElement.appendChild(pagination);
+
+    // دالة الفلترة
+    function filterTable() {
+        const searchValue = searchInput.value.trim().toLowerCase();
+        const selectedCountry = countryFilter.value.toLowerCase();
+        const selectedCity = cityFilter.value.toLowerCase();
+
+        rows.forEach(row => {
+            const cells = row.getElementsByTagName("td");
+            if (cells.length === 0) return;
+
+            const name = cells[0].textContent.toLowerCase();
+            const website = cells[1].textContent.toLowerCase();
+            const country = cells[2].textContent.toLowerCase();
+            const city = cells[3].textContent.toLowerCase();
+
+            const matchesSearch = name.includes(searchValue) || website.includes(searchValue) || city.includes(searchValue);
+            const matchesCountry = !selectedCountry || country === selectedCountry;
+            const matchesCity = !selectedCity || city === selectedCity;
+
+            row.dataset.visible = (matchesSearch && matchesCountry && matchesCity) ? "true" : "false";
+        });
+
+        currentPage = 1;
+        renderPagination();
+    }
+
+
+    function renderPagination() {
+        const visibleRows = rows.filter(r => r.dataset.visible === "true");
+        const totalPages = Math.ceil(visibleRows.length / rowsPerPage);
+        pagination.innerHTML = "";
+
+        visibleRows.forEach((row, index) => {
+            row.style.display =
+                (index >= (currentPage - 1) * rowsPerPage && index < currentPage * rowsPerPage)
+                    ? ""
+                    : "none";
+        });
+
+
+        for (let i = 1; i <= totalPages; i++) {
+            const li = document.createElement("li");
+            li.className = `page-item ${i === currentPage ? "active" : ""}`;
+            li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+            li.addEventListener("click", e => {
+                e.preventDefault();
+                currentPage = i;
+                renderPagination();
+            });
+            pagination.appendChild(li);
         }
-        </tbody>
 
 
-</table>
-@* @await Html.PartialAsync("_Pagination", Model) *@
+        if (visibleRows.length === 0) {
+            const emptyRow = document.createElement("tr");
+            emptyRow.innerHTML = `<td colspan="6" class="text-center text-muted py-3">No matching companies found</td>`;
+            table.querySelector("tbody").appendChild(emptyRow);
+        }
+    }
+
+
+    [searchInput, countryFilter, cityFilter].forEach(el =>
+        el.addEventListener("input", filterTable)
+    );
+
+    rows.forEach(r => (r.dataset.visible = "true"));
+    renderPagination();
+</script>

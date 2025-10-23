@@ -112,14 +112,14 @@ namespace PortalSystemProject.Controllers
                 Categories = categoriesWithCount.Select(c => new CategoryFilterItem
                 {
                     Id = c.Category.Id,
-                    Name = c.Category.CatName,
+                    Name = c.Category.Name,
                     JobCount = c.JobCount
                 }).ToList(),
 
                 JobTypes = jobTypesWithCount.Select(t => new JobTypeFilterItem
                 {
                     Id = t.JobType.Id,
-                    Name = t.JobType.TypeName,
+                    Name = t.JobType.Name,
                     JobCount = t.JobCount
                 }).ToList(),
 

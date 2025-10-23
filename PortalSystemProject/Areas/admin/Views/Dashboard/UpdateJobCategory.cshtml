@@ -1,20 +1,21 @@
-﻿@model Domains.JobCategory
+﻿@using BL.Dtos
+@model JobCategoryDto;
 @{
     ViewData["Title"] = "Edit Job Category";
 }
 
-<h2>Edit Job Category</h2>
+<h2 class="m-2">Edit Job Category</h2>
 
-<form asp-action="UpdateJobCategory" method="post" class="card p-4 shadow-sm">
+<form asp-action="UpdateJobCategory" method="post" class="card p-4 shadow-sm m-3">
     <input type="hidden" asp-for="Id" />
 
     <div class="mb-3">
-        <label for="CatName" class="form-label fw-bold"></label>
-        <input type="text"  id="CatName" class="form-control" />
+        <label for="EditName" class="form-label fw-bold"></label>
+        <input type="text"  id="EditName" name="Name" class=" form-control" />
 
     </div>
 
-    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <button type="submit" class="my-2 btn btn-primary">Save Changes</button>
     <a asp-action="Industries" class="btn btn-secondary">Back</a>
 </form>
 

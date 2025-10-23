@@ -12,7 +12,7 @@ namespace BL.Dtos
 {
     public class JobCategoryDto:BaseDto
     {
-        public string CatName { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
         public List<JobPost> ? JobPosts { get; set; } = new List<JobPost>();
 
     }

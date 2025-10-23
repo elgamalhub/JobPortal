@@ -9,6 +9,8 @@ public interface IAdminDashboardService
 
     Task<DashboardSummaryDto> GetDashboardSummaryAsync(string period);
 
+    //Task<(List<string> labels, List<int> counts)> GetJobGrowthOverTimeAsync(string period);
+    //Task<(List<string> labels, List<int> counts)> GetTopCompaniesByJobsAsync(string period);
 
     Task<List<EmployerProfileDto>> GetEmployersAsync();
 
@@ -38,5 +40,7 @@ public interface IAdminDashboardService
 
 
     Task<List<ApplicationUserDto>> GetUsersAsync();
-
+    Task<EmployerProfileDto> GetEmployerByIdAsync(Guid id);
+    Task<CompanyDto> GetCompanyByIdAsync(Guid id);
+    Task<JobTypeDto> GetJobTpeByIdAsync(Guid id);
 }

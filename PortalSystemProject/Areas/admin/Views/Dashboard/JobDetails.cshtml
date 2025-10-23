@@ -1,0 +1,26 @@
+﻿@using BL.Dtos
+
+@model JobPostDto;
+
+
+<h1 class="m-2">Job Details</h1>
+
+<div class="card p-4 my-3 shadow-sm">
+    <h3 class="mb-3">@Model.Title</h3>
+    <p><strong>Description:</strong> @Model.Description</p>
+    <p><strong>Location:</strong>@Model.Country,  @Model.City</p>
+
+    <p><strong>Posted On:</strong> @Model.PublishedAt.ToString()</p>
+    <p><strong>Company:</strong> 
+        <a href="@Url.Action("CompanyDetails", "Dashboard", new { area = "admin", id = Model.Company.Id })">
+            @Model.Company.Name
+        </a>
+    </p>
+    <p><strong>Category:</strong> @Model.JobCategory.Name</p>
+    <p><strong>Type:</strong> @Model.JobType.Name</p>
+    <div class="mt-4">
+        <a class="btn btn-primary" href="@Url.Action("Jobs", "Dashboard", new { area = "admin" })">Back to Jobs List</a>
+    </div>
+
+
+

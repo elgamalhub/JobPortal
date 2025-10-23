@@ -79,7 +79,8 @@ namespace PortalSystemProject
 
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=AllJops}/{id?}");
+                pattern: "{controller=Home}/{action=AllJops}/{id?}"
+                );
 
 
             app.Run();

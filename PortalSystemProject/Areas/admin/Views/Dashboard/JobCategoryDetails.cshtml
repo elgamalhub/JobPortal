@@ -3,9 +3,9 @@
 <h2>Category Details</h2>
 
 <div class="card p-3 shadow-sm">
-    <h4>@Model.CatName</h4>
-    <p><strong>ID:</strong> @Model.Id</p>
-    <p><strong>Jobs in this Category:</strong> @Model.JobPosts?.Count() ?? 0</p>
+    <h4>@Model.Name</h4>
+
+    <p><strong>Jobs in this Category:</strong> @Model.JobPosts?.Count()</p>
 </div>
 
-<a asp-action="Industries" class="btn btn-secondary mt-3">Back to List</a>
+
