@@ -12,5 +12,11 @@
 
         public List<string> CompanyLabels { get; set; } = new();
         public List<int> CompanyJobCounts { get; set; } = new();
+        public List<string> JobGrowthLabels { get; set; } = new();
+        public List<int> JobGrowthCounts { get; set; } = new();
+
+        public List<string> TopCompaniesLabels { get; set; } = new();
+        public List<int> TopCompaniesCounts { get; set; } = new();
+
     }
 }

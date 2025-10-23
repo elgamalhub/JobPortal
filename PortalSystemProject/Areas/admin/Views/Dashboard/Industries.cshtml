@@ -1,20 +1,24 @@
-﻿@using Domains
-@model BL.Dtos.Common.PagedResultDto<Domains.JobCategory>
+﻿@using BL.Dtos
+
+@model IEnumerable<JobCategoryDto>
 
 @{
     ViewData["Title"] = "Job Categories";
 }
 
-<h1>Job Categories</h1>
-<div class="container">
+<h1 class="m-2">Job Categories</h1>
+<p>Total Categories: @Model.Count()</p>
+
+
+<div class="container my-2">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="fw-bold text-primary">Job Categories</h2>
+
         <a class="btn btn-success" href="@Url.Action("CreateJobCategory", "Dashboard", new { area = "admin" })">
             + Add New Category
         </a>
     </div>
 
-    @foreach (var category in Model.Items)
+    @foreach (var category in Model)
     {
         <div class="card mb-3 p-3 border rounded shadow-sm">
             <div class="d-flex justify-content-between align-items-center">
@@ -45,16 +49,12 @@
                     View Jobs
                 </button>
 
-                <button type="button"
-                        class="btn btn-outline-secondary"
-                        onclick="window.location.href='@Url.Action("CompaniesByCategory", "Dashboard", new { area = "admin", id = category.Id })'">
-                    View Companies
-                </button>
+
             </div>
         </div>
     }
 
-    @await Html.PartialAsync("_Pagination", Model)
+    @* @await Html.PartialAsync("_Pagination", Model) *@
 </div>
 
-@await Html.PartialAsync("_Pagination", Model)
+@* @await Html.PartialAsync("_Pagination", Model) *@

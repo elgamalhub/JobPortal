@@ -13,6 +13,7 @@ namespace PortalSystemProject.Controllers
         private readonly IJobCategoryRepository _categoryRepo;
         private readonly ICompanyRepository _companyRepo;
 
+
         public HomeController(
             IJobPostRepository jobPostRepo,
             IJobCategoryRepository categoryRepo,ICompanyRepository companyRepository)
@@ -79,6 +80,7 @@ namespace PortalSystemProject.Controllers
                 city = location
             });
         }
+
 
         private string? FormatSalary(decimal? min, decimal? max, string? currency)
         {

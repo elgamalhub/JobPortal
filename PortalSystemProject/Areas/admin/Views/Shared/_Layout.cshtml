@@ -29,7 +29,7 @@
             .sidebar .brand {
                 font-size: 1.3rem;
                 font-weight: bold;
-                color: #ffc107;
+                color: #ffeeee;
                 text-align: center;
                 margin-bottom: 2rem;
                 display: block;
@@ -48,7 +48,7 @@
                 .sidebar .nav-link:hover,
                 .sidebar .nav-link.active {
                     background-color: #343a40;
-                    color: #ffc107;
+                    color: #dddddd;
                 }
 
         /* Content area */
@@ -137,6 +137,9 @@
 
             <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Industries" ? "active" : "")"
                href="@Url.Action("Industries", "Dashboard", new { area = "admin" })">Categories</a>
+            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "JobTypes" ? "active" : "")"
+               href="@Url.Action("JobTypes", "Dashboard", new { area = "admin" })">JobTypes</a>
+
 
             <a class="nav-link" href="/">Home</a>
         </nav>

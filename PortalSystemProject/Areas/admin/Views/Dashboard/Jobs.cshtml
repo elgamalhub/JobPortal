@@ -1,84 +1,192 @@
 ﻿@using Domains
-@model BL.Dtos.Common.PagedResultDto<Domains.JobPost>
+@using BL.Dtos
+@model IEnumerable<JobPostDto>
 
 @{
     ViewData["Title"] = "Jobs";
 }
 
-<h1>Jobs</h1>
-
-<table class="table table-striped align-middle">
-    <thead class="table-dark">
-        <tr>
-            <th>Title</th>
-            <th>Company</th>
-            <th>Category</th>
-            <th>Job Type</th>
-            <th>Posted Date</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var job in Model.Items)
-        {
-            <tr id="row-@job.Id">
-                <td>@job.Title</td>
-                <td>@job.Company?.Name ?? "N/A"</td>
-                <td>@job.JobCategory?.Name ?? "N/A"</td>
-                <td>@job.JobType?.Name ?? "N/A"</td>
-                <td>@job.CreatedDate.ToString()</td>
-                <td>
-                    <div class="form-check form-switch">
-                        <input class="form-check-input job-status-toggle"
-                               type="checkbox"
-                               role="switch"
-                               data-id="@job.Id"
-                               @(job.IsActive ? "checked" : "") />
-                        <label class="form-check-label">
-                            @(job.IsActive ? "Active" : "Inactive")
-                        </label>
-                    </div>
-                </td>
-                <td>
-                    <a asp-area="admin" asp-controller="Dashboard" asp-action="Details" asp-route-id="@job.Id" class="btn btn-info btn-sm">Details</a>
-                </td>
-            </tr>
+<h1 class="m-2">Jobs</h1>
+<div class="container my-3">
+    <div class="row my-3">
+        <div class="col-md-2">
+        <input type="text" id="searchInput" class="form-control" placeholder="🔍 Search by title...">
+        </div>
+        <div class="col-md-2"> 
+            <select id="companyFilter" class="form-select"> 
+                <option value="">All Companies</option>
+                @foreach (var company in Model.Select(j => j.Company?.Name).Where(n => !string.IsNullOrEmpty(n)).Distinct()) {
+    <option value="@company">@company</option>
         }
-    </tbody>
-</table>
+ </select>
+ </div>
+ <div class="col-md-2"> 
+     <select id="categoryFilter" class="form-select"> 
+         <option value="">All Categories</option>
+         @foreach (var cat in Model.Select(j => j.JobCategory?.Name).Where(n => !string.IsNullOrEmpty(n)).Distinct()) {
+    <option value="@cat">@cat</option>
+        }
+ </select> </div>
+ <div class="col-md-2"> 
+     <select id="typeFilter" class="form-select"> 
+     <option value="">All Job Types</option> 
+     @foreach (var type in Model.Select(j => j.JobType?.Name).Where(n => !string.IsNullOrEmpty(n)).Distinct()) {
+    <option value="@type">@type</option>
+        }
+ </select> </div> <div class="col-md-2"> <select id="statusFilter" class="form-select"> <option value="">All Status</option> <option value="Active">Active</option> <option value="Inactive">Inactive</option> </select> </div> </div>
+    <table class="table table-striped align-middle" id="jobsTable">
+        <thead class="table-dark">
+            <tr>
+                <th>Title</th>
+                <th>Company</th>
+                <th>Category</th>
+                <th>Job Type</th>
 
-@await Html.PartialAsync("_Pagination", Model)
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var job in Model)
+            {
+                <tr id="row-@job.Id">
+                    <td>@job.Title</td>
+                    <td>@job.Company?.Name</td>
+                    <td>@job.JobCategory?.Name</td>
+                    <td>@job.JobType?.Name</td>
+
+                    <td>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input job-status-toggle"
+                                   type="checkbox"
+                                   role="switch"
+                                   data-id="@job.Id"
+                                   @(job.IsActive ? "checked" : "") />
+                            <label class="form-check-label">
+                                @(job.IsActive ? "Active" : "Inactive")
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <a class="btn btn-info btn-sm me-2"
+                           href="@Url.Action("JobDetails", "Dashboard", new { area = "admin", id = job.Id })">
+                            Details
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="d-flex justify-content-center my-3">
+        <nav>
+            <ul class="pagination" id="pagination"></ul>
+        </nav>
+    </div>
+
+</div>
 
 @section Scripts {
     <script>
-        document.querySelectorAll(".job-status-toggle").forEach(toggle => {
-            toggle.addEventListener("change", async (e) => {
-                const jobId = e.target.getAttribute("data-id");
-                const isActive = e.target.checked;
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById("searchInput");
+            const companyFilter = document.getElementById("companyFilter");
+            const categoryFilter = document.getElementById("categoryFilter");
+            const typeFilter = document.getElementById("typeFilter");
+            const statusFilter = document.getElementById("statusFilter");
+            const table = document.getElementById("jobsTable");
+            const rows = Array.from(table.querySelectorAll("tbody tr"));
+            const rowsPerPage = 10;
+            let currentPage = 1;
 
-                try {
-                    const response = await fetch(`/admin/Dashboard/ToggleJobStatus`, {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "RequestVerificationToken": document.querySelector('input[name="__RequestVerificationToken"]')?.value || ""
-                        },
-                        body: JSON.stringify({ id: jobId, isActive })
+
+            const pagination = document.createElement("ul");
+            pagination.className = "pagination justify-content-center mt-3";
+            table.parentElement.appendChild(pagination);
+
+
+            function filterTable() {
+                const searchValue = searchInput.value.trim().toLowerCase();
+                const selectedCompany = companyFilter.value.trim().toLowerCase();
+                const selectedCategory = categoryFilter.value.trim().toLowerCase();
+                const selectedType = typeFilter.value.trim().toLowerCase();
+                const selectedStatus = statusFilter.value.trim();
+
+                rows.forEach(row => {
+                    const cells = row.getElementsByTagName("td");
+                    if (cells.length === 0) return;
+
+                    const title = cells[0].textContent.trim().toLowerCase();
+                    const company = cells[1].textContent.trim().toLowerCase();
+                    const category = cells[2].textContent.trim().toLowerCase();
+                    const type = cells[3].textContent.trim().toLowerCase();
+                    const status = row.querySelector(".form-check-label")?.innerText.trim();
+
+                    const matchesSearch = title.includes(searchValue);
+                    const matchesCompany = !selectedCompany || company === selectedCompany;
+                    const matchesCategory = !selectedCategory || category === selectedCategory;
+                    const matchesType = !selectedType || type === selectedType;
+                    const matchesStatus = !selectedStatus || status === selectedStatus;
+
+                    row.dataset.visible =
+                        (matchesSearch && matchesCompany && matchesCategory && matchesType && matchesStatus)
+                            ? "true"
+                            : "false";
+                });
+
+                currentPage = 1;
+                renderPagination();
+            }
+
+
+            function renderPagination() {
+                const visibleRows = rows.filter(r => r.dataset.visible === "true");
+                const totalPages = Math.ceil(visibleRows.length / rowsPerPage);
+                pagination.innerHTML = "";
+
+                rows.forEach(row => (row.style.display = "none"));
+                visibleRows.forEach((row, index) => {
+                    row.style.display =
+                        (index >= (currentPage - 1) * rowsPerPage && index < currentPage * rowsPerPage)
+                            ? ""
+                            : "none";
+                });
+
+                if (totalPages <= 1) return;
+
+                for (let i = 1; i <= totalPages; i++) {
+                    const li = document.createElement("li");
+                    li.className = `page-item ${i === currentPage ? "active" : ""}`;
+                    li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+                    li.addEventListener("click", e => {
+                        e.preventDefault();
+                        currentPage = i;
+                        renderPagination();
                     });
-
-                    if (response.ok) {
-                        const data = await response.json();
-                        e.target.nextElementSibling.textContent = data.isActive ? "Active" : "Inactive";
-                        e.target.closest("tr").classList.toggle("table-secondary", !data.isActive);
-                    } else {
-                        alert("❌ Failed to update job status");
-                    }
-                } catch (err) {
-                    console.error(err);
-                    alert("⚠️ Error connecting to server");
+                    pagination.appendChild(li);
                 }
-            });
+
+
+                if (visibleRows.length === 0) {
+                    const tbody = table.querySelector("tbody");
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-3">No matching jobs found</td></tr>`;
+                }
+            }
+
+
+            searchInput.addEventListener("input", filterTable);
+            [companyFilter, categoryFilter, typeFilter, statusFilter].forEach(el =>
+                el.addEventListener("change", filterTable)
+            );
+
+
+            rows.forEach(r => (r.dataset.visible = "true"));
+            renderPagination();
         });
     </script>
 }
+
+
+
+
+

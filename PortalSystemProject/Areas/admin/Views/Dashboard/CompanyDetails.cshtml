@@ -1,0 +1,58 @@
+﻿@using BL.Dtos
+@model CompanyDto;
+
+@{
+    var title = "Company Details";
+}
+
+<h1 class="m-2">@title</h1>
+
+<div class="card p-4 my-3 shadow-sm">
+    <h3 class="mb-3">@Model.Name</h3>
+    <p><strong>About:</strong> @Model.Description</p>
+    <p><strong>Location:</strong> @Model.Country , @Model.City</p>
+    <p><strong>Website:</strong> <a href="@Model.Website" target="_blank">@Model.Website</a></p>
+
+        <p><strong>Logo:</strong><br /><img src="@Model.LogoUrl" alt="Company Logo" style="max-width: 200px; max-height: 200px;" /></p> 
+         
+
+
+        <div class="mt-4">
+            <h4>Job Posts:</h4>
+            <ul>
+                @foreach (var job in Model.JobPosts)
+                {
+                    <li>
+                        <a href="@Url.Action("JobDetails", "Dashboard", new { area = "admin", id = job.Id })">
+                            @job.Title
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+         
+   <div>
+      <h4>Employers :</h4>
+      <ul>
+            @foreach(var e in Model.EmployerProfiles)
+            {
+                <li>
+                    <a href="@Url.Action("EmployerDetails", "Dashboard", new { area = "admin", id = e.Id })">
+                        @e.User.FName @e.User.LName
+                    </a>
+                </li>
+            }
+        </ul>
+
+  </div>
+
+
+
+
+
+
+
+
+    <div class="mt-4">
+        <a class="btn btn-primary" href="@Url.Action("Companies", "Dashboard", new { area = "admin" })">Back to Companies List</a>
+    </div>
