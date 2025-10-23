@@ -62,12 +62,12 @@
     const rowsPerPage = 10;
     let currentPage = 1;
 
-    // إنشاء pagination container
+
     const pagination = document.createElement("ul");
     pagination.className = "pagination justify-content-center mt-3";
     table.parentElement.appendChild(pagination);
 
-    // دالة الفلترة
+
     function filterTable() {
         const searchValue = searchInput.value.trim().toLowerCase();
         const selectedCountry = countryFilter.value.toLowerCase();

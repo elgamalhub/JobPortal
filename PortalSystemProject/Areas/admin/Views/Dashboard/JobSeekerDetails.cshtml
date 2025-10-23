@@ -1,0 +1,39 @@
+﻿@using BL.Dtos
+
+
+
+@model SeekerDto;
+
+
+
+@{
+    ViewData["Title"] = "Job Seeker Details";
+}
+
+
+<h1 class="m-2">Job Seeker Details</h1>
+
+<a class="btn btn-primary my-2" href="@Url.Action("JobSeekers", "Dashboard", new { area = "admin" })">Back to Job Seekers List</a>
+
+<div class="card p-4 my-3 shadow-sm">
+    <h3 class="mb-3">@Model.FullName </h3>
+    <p><strong>Email:</strong> @Model.Email</p>
+
+    <p><strong>Location:</strong> @Model.City @Model.Country</p>
+    <h4 class="mt-4">Resume</h4>
+    @if (Model.CVFiles!=null)
+    {
+        <a href="@Model.CVFiles" target="_blank" class="btn btn-info">View Resume</a>
+    }
+    else
+    {
+        <p>No resume uploaded.</p>
+    }
+    
+    <div class="my-4">
+        <a class="btn btn-primary" href="@Url.Action("JobSeekers", "Dashboard", new { area = "admin" })">Back to Job Seekers List</a>
+    </div>
+
+
+
+

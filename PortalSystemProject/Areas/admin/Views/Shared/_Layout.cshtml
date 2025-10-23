@@ -129,6 +129,11 @@
             <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Employers" ? "active" : "")"
                href="@Url.Action("Employers", "Dashboard", new { area = "admin" })">Employers</a>
 
+            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "JobSeekers" ? "active" : "")"
+               href="@Url.Action("JobSeekers", "Dashboard", new { area = "admin" })">Job Seekers</a>
+
+
+
             <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Jobs" ? "active" : "")"
                href="@Url.Action("Jobs", "Dashboard", new { area = "admin" })">Jobs</a>
 
@@ -137,8 +142,9 @@
 
             <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Industries" ? "active" : "")"
                href="@Url.Action("Industries", "Dashboard", new { area = "admin" })">Categories</a>
-            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "JobTypes" ? "active" : "")"
-               href="@Url.Action("JobTypes", "Dashboard", new { area = "admin" })">JobTypes</a>
+
+            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Job Types" ? "active" : "")"
+               href="@Url.Action("JobTypes", "Dashboard", new { area = "admin" })">Job Types</a>
 
 
             <a class="nav-link" href="/">Home</a>

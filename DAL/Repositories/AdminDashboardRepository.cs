@@ -158,11 +158,18 @@ namespace DAL.Repositories
 
         public async Task<List<JobSeekerProfile>> GetJobSeekersAsync()
             => await _context.JobSeekerProfiles
+            .Include(j=>j.User)
                 .Include(j => j.Applications)
                 .Include(j => j.CVFiles)
                 .Include(j => j.SavedJobs)
                 .ToListAsync();
-
+        public async Task<JobSeekerProfile> GetJobSeekerByIdAsync(Guid id)
+            => await _context.JobSeekerProfiles
+            .Include(j=>j.User)
+                .Include(j => j.Applications)
+                .Include(j => j.CVFiles)
+                .Include(j => j.SavedJobs)
+                .FirstOrDefaultAsync(j => j.Id == id);
         public async Task<List<JobCategory>> GetIndustriesAsync()
             => await _context.JobCategories
                 .Include(c => c.JobPosts)

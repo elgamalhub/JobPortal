@@ -3,10 +3,12 @@ using BL.Contracts;
 using BL.Dtos;
 using BL.Dtos.Common;
 using DAL.DbContext;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace PortalSystemProject.Areas.admin.Controllers
 {
+    [Authorize(Roles = "Admin")]
     [Area("admin")]
     public class DashboardController : Controller
     {
@@ -50,21 +52,6 @@ namespace PortalSystemProject.Areas.admin.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Employers(  )
-        {
-            var items = await _dashboardService.GetEmployersAsync();
-            //var result = new PagedResultDto<EmployerProfileDto>
-            //{
-            //    Items = items.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
-            //    TotalCount = items.Count,
-            //    PageNumber = page,
-            //    PageSize = pageSize
-            //};
-            return View(items);
-        }
-
-
-        [HttpGet]
         public async Task<IActionResult> EmployerDetails(Guid id)
         {
             var employer= await _dashboardService.GetEmployerByIdAsync(id);
@@ -72,6 +59,42 @@ namespace PortalSystemProject.Areas.admin.Controllers
                 return NotFound();  
             return View(employer);
         }
+
+
+        [HttpGet]
+        public async Task<IActionResult> Users()
+        {
+            await _dashboardService.GetUsersAsync();
+
+            return View();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Employers()
+        {
+            var items = await _dashboardService.GetEmployersAsync();
+           
+            return View(items);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> JobSeekers() { 
+            var items = await _dashboardService.GetJobSeekersAsync();
+            
+            return View(items);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> JobSeekerDetails(Guid id)
+        {
+            var jobseeker = await _dashboardService.GetJobSeekerByIdAsync(id);
+            if (jobseeker == null)
+                return NotFound();
+            return View(jobseeker);
+        }
+
+
+
         [HttpGet]
         public async Task<IActionResult> Jobs( )
         {
@@ -139,14 +162,8 @@ namespace PortalSystemProject.Areas.admin.Controllers
             return View(cmp);
         }
 
-        [HttpGet]
-        public async Task<IActionResult> JobSeekers( )
-        {
-            var items = await _dashboardService.GetJobSeekersAsync();
-            
+        
 
-            return View(items);
-        }
 
 
        
@@ -203,7 +220,7 @@ namespace PortalSystemProject.Areas.admin.Controllers
         [HttpGet]
         public async Task<IActionResult> JobTypeDetails(Guid id)
         {
-            var jobtype = await _dashboardService.GetJobTpeByIdAsync(id);
+            var jobtype = await _dashboardService.GetJobTypeByIdAsync(id);
 
             if (jobtype == null)
                 return NotFound();

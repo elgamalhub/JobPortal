@@ -38,6 +38,6 @@ namespace DAL.Contracts
         Task<JobType> GetJobTypeByIdAsync(Guid id);
         Task<(List<string> labels, List<int> counts)> GetJobGrowthOverTimeAsync(DateTime? fromDate = null);
         Task<(List<string> labels, List<int> counts)> GetTopCompaniesByJobsAsync(DateTime? fromDate = null, int top = 5);
-
+        Task<JobSeekerProfile> GetJobSeekerByIdAsync(Guid id);
     }
 }

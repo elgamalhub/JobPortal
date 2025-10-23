@@ -25,7 +25,8 @@ public interface IAdminDashboardService
     Task<List<CompanyDto>> GetCompaniesByCategoryAsync(Guid categoryId);
 
 
-    Task<List<JobSeekerProfileDto>> GetJobSeekersAsync();
+    Task<List<SeekerDto>> GetJobSeekersAsync();
+    Task<SeekerDto> GetJobSeekerByIdAsync(Guid id);
 
 
     Task<List<JobCategoryDto>> GetIndustriesAsync();
@@ -39,8 +40,10 @@ public interface IAdminDashboardService
     Task DeleteJobTypeAsync(Guid id);
 
 
-    Task<List<ApplicationUserDto>> GetUsersAsync();
+
     Task<EmployerProfileDto> GetEmployerByIdAsync(Guid id);
     Task<CompanyDto> GetCompanyByIdAsync(Guid id);
-    Task<JobTypeDto> GetJobTpeByIdAsync(Guid id);
+    Task<JobTypeDto> GetJobTypeByIdAsync(Guid id);
+    Task<List<ApplicationUserDto>> GetUsersAsync();
+
 }
