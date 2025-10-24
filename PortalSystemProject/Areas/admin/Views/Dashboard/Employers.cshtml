@@ -1,5 +1,4 @@
 ﻿@using BL.Dtos
-
 @model IEnumerable<EmployerProfileDto>
 
 @{
@@ -22,6 +21,7 @@
         </select>
     </div>
 </div>
+
 <table id="employersTable" class="table table-striped align-middle my-3">
     <thead class="table-dark">
         <tr>
@@ -39,24 +39,93 @@
                 <td>@employer.EmpEmail</td>
                 <td>@employer.CompanyName</td>
                 <td>
-                    <a class="btn btn-info btn-sm me-2" href="@Url.Action("EmployerDetails", "Dashboard", new { area = "admin", id = employer.Id })"> Details </a>
+                    <a class="btn btn-info btn-sm me-2"
+                       href="@Url.Action("EmployerDetails", "Dashboard", new { area = "admin", id = employer.Id })">
+                        Details
+                    </a>
                 </td>
             </tr>
         }
     </tbody>
 </table>
+
+<!-- pagination container -->
+<nav>
+    <ul class="pagination justify-content-center mt-3" id="pagination"></ul>
+</nav>
+
+
 <script>
-    const searchInput = document.getElementById("searchInput"); const companyFilter = document.getElementById("companyFilter"); const table = document.getElementById("employersTable"); const rows = table.getElementsByTagName("tr"); function filterTable() {
-       const searchValue = searchInput.value.toLowerCase();
-       const selectedCompany = companyFilter.value.toLowerCase();
-       for (let i = 1; i < rows.length; i++) { // skip header
-           const cells = rows[i].getElementsByTagName("td");
-           if (cells.length === 0) continue;
-           const name = cells[0].textContent.toLowerCase();
-           const email = cells[1].textContent.toLowerCase();
-           const company = cells[2].textContent.toLowerCase();
-           const matchesSearch = name.includes(searchValue) || email.includes(searchValue);
-           const matchesCompany = !selectedCompany || company === selectedCompany;
-           rows[i].style.display = matchesSearch && matchesCompany ? "" : "none"; } }
-           searchInput.addEventListener("input", filterTable); companyFilter.addEventListener("change", filterTable);
-</script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById("searchInput");
+        const companyFilter = document.getElementById("companyFilter");
+        const table = document.getElementById("employersTable");
+        const rows = Array.from(table.querySelectorAll("tbody tr"));
+        const pagination = document.getElementById("pagination");
+        const rowsPerPage = 10;
+        let currentPage = 1;
+
+
+        function filterTable() {
+            const searchValue = searchInput.value.trim().toLowerCase();
+            const selectedCompany = companyFilter.value.trim().toLowerCase();
+
+            rows.forEach(row => {
+                const name = row.children[0].innerText.toLowerCase();
+                const email = row.children[1].innerText.toLowerCase();
+                const company = row.children[2].innerText.toLowerCase();
+
+                const matchesSearch = name.includes(searchValue) || email.includes(searchValue);
+                const matchesCompany = !selectedCompany || company === selectedCompany;
+
+                row.dataset.visible = (matchesSearch && matchesCompany) ? "true" : "false";
+            });
+
+            currentPage = 1;
+            renderPagination();
+        }
+
+
+        function renderPagination() {
+            const visibleRows = rows.filter(r => r.dataset.visible === "true");
+            const totalPages = Math.ceil(visibleRows.length / rowsPerPage);
+            pagination.innerHTML = "";
+
+
+            rows.forEach(r => r.style.display = "none");
+
+           
+            visibleRows.forEach((row, index) => {
+                if (index >= (currentPage - 1) * rowsPerPage && index < currentPage * rowsPerPage)
+                    row.style.display = "";
+            });
+
+
+            if (visibleRows.length === 0) {
+                const tbody = table.querySelector("tbody");
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-3">No matching employers found</td></tr>`;
+                return;
+            }
+
+             if (totalPages > 1) {
+                for (let i = 1; i <= totalPages; i++) {
+                    const li = document.createElement("li");
+                    li.className = `page-item ${i === currentPage ? "active" : ""}`;
+                    li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+                    li.addEventListener("click", e => {
+                        e.preventDefault();
+                        currentPage = i;
+                        renderPagination();
+                    });
+                    pagination.appendChild(li);
+                }
+            }
+        }
+
+         searchInput.addEventListener("input", filterTable);
+        companyFilter.addEventListener("change", filterTable);
+
+         rows.forEach(r => (r.dataset.visible = "true"));
+        renderPagination();
+    });
+    }

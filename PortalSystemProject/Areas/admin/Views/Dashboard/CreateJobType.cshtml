@@ -9,12 +9,14 @@
 <form asp-action="CreateJobType" method="post" class="card p-4 shadow-sm">
     <div class="m-3">
         <label for="TypeName" class="form-label fw-bold"></label>
-        <input id="TypeName" type="text"  class="my-2 form-control" placeholder="Enter job type (e.g. Full-time)" />
+        <input id="TypeName" type="text" name="Name" class="my-2 form-control" placeholder="Enter job type (e.g. Full-time)" />
         <span asp-validation-for="Name" class="my-2 text-danger"></span>
     </div>
 
-    <button type="submit" class="btn btn-success">Create</button>
-    <a asp-action="Industries" class="btn btn-secondary">Cancel</a>
+    <button type="submit" class=" my-2 btn btn-success">Create</button>
+    <div class="my-4">
+        <a class="btn btn-primary" href="@Url.Action("JobTypes", "Dashboard", new { area = "admin" })">Back to List</a>
+    </div>
 </form>
 
 @section Scripts {

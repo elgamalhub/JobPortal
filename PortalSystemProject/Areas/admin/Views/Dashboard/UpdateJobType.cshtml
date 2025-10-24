@@ -11,12 +11,14 @@
 
     <div class="mb-3">
         <label for="TypeName" class="form-label fw-bold"></label>
-        <input id="TypeName" type="text" name="Name" class="form-control" />
+        <input id="TypeName" type="text" name="Name" class="form-control"  placeholder="Enter job type (e.g. Full-time)"/>
 
     </div>
 
     <button type="submit" class="my-2 btn btn-primary">Save Changes</button>
-    @* <a asp-action="Industries" class="my-2 btn btn-secondary">Back</a> *@
+    <div class="my-4">
+        <a class="btn btn-primary" href="@Url.Action("JobTypes", "Dashboard", new { area = "admin" })">Back to List</a>
+    </div>
 </form>
 
 @section Scripts {
